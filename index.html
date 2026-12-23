@@ -143,7 +143,7 @@ img,svg,canvas,video{display:block;max-width:100%}
 .ring::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;transform:translate(-50%,-50%);background:rgba(255,208,110,.75)}
 .finder.diff .ring{box-shadow:none;border-style:dashed}
 .cam-chip{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:99px;background:rgba(4,6,11,.66);color:#E8ECF4;font-size:12px;font-weight:600;line-height:1.5;pointer-events:none}
-.cam-swap{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(4,6,11,.66);color:#F3F5FA;display:grid;place-items:center}
+.cam-swap{position:absolute;right:6px;bottom:6px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(4,6,11,.66);color:#F3F5FA;display:grid;place-items:center}
 .cam-swap::before{content:"";position:absolute;inset:-5px}
 .cam-swap svg{width:19px;height:19px}
 .finder-msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:8px;background:rgba(4,6,11,.82);color:#E8ECF4;font-size:12px;font-weight:500;text-align:center;line-height:1.4}
@@ -738,7 +738,7 @@ img,svg,canvas,video{display:block;max-width:100%}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = 'v1.0 · 2026-12-23';
+const APP_VERSION = 'v1.0.1 · 2026-12-23';
 const LS_KEY = 'songsam-luxmeter-v1';
 const qs = new URLSearchParams(location.search);
 const $ = (s, r) => (r || document).querySelector(s);
@@ -779,7 +779,7 @@ function setIcon(btn, name){ const i = $('[data-i]', btn); if (i){ i.dataset.i =
 $$('[data-i]').forEach(el => { el.innerHTML = icon(el.dataset.i); el.style.display = 'contents'; });
 
 /* ───────── 상태 저장 ───────── */
-const DEF = { theme: 'dark', facing: 'environment', tab: 'series', plan: { start: 20, end: 100, step: 10 }, rows: [], sel: 20, fit: false, cal: 1, calD: 1, diff: false };
+const DEF = { theme: 'dark', facing: 'environment', tab: 'series', plan: { start: 20, end: 100, step: 10 }, rows: [], sel: 20, fit: false, cal: 1, calD: 1, diff: false, camId: '' };
 function loadState(){
   let o = {};
   try { o = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (e) {}
@@ -1004,10 +1004,59 @@ function loop(token){
 setInterval(() => { if (E.running && cam && performance.now() - E.lastProc > 260) frame(performance.now()); }, 110);
 
 /* ───────── 카메라 (실제) ───────── */
+function labelFacing(l){
+  l = String(l || '').toLowerCase();
+  if (/back|rear|environment|world|후면|뒷면|뒤쪽/.test(l)) return 'environment';
+  if (/front|user|face|selfie|전면|앞면|앞쪽/.test(l)) return 'user';
+  return '';
+}
 const RealCam = {
   sim: false, settleMs: 450, el: $('#video'), stream: null, track: null, caps: null, wbLock: false, label: '', facing: 'environment',
-  async start(facing){
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+  known: false, devId: '', count: 0, index: 0, switched: true, err: null,
+  /* 카메라 열기. 앞서 쓰던 카메라가 아직 덜 꺼졌을 때(NotReadableError)는 잠깐 기다렸다 다시 연다. */
+  async open(video){
+    const base = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } };
+    let err = null;
+    for (let i = 0; i < 3; i++){
+      try { return await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({}, base, video) }); }
+      catch (e){
+        err = e; const n = (e && e.name) || '';
+        if (n !== 'NotReadableError' && n !== 'AbortError' && n !== 'TrackStartError') break;
+        await sleep(350 + i * 350);
+      }
+    }
+    throw err;
+  },
+  async list(){
+    try { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId); } catch (e) { return []; }
+  },
+  /* req = { facing, deviceId?, swap?, avoid? } — swap이면 지금 것(avoid)과 다른 카메라가 열려야 한다. */
+  async pick(req){
+    const want = req.facing === 'user' ? 'user' : 'environment';
+    const idOf = s => { const t = s.getVideoTracks()[0]; const g = t && t.getSettings ? t.getSettings() : {}; return g.deviceId || ''; };
+    const quiet = async v => { try { return await this.open(v); } catch (e) { this.err = e; return null; } };
+    this.switched = true; this.err = null;
+    if (!req.swap){
+      const s0 = req.deviceId ? await quiet({ deviceId: { exact: req.deviceId } }) : null;
+      return s0 || this.open({ facingMode: { ideal: want } });
+    }
+    let s = await quiet({ facingMode: { exact: want } });                       // ① 방향을 꼭 맞춰 요청
+    if (s && req.avoid && idOf(s) === req.avoid){ s.getTracks().forEach(t => t.stop()); s = null; }
+    if (!s){                                                                    // ② 방향을 알려 주지 않는 기기: 목록에서 다른 카메라를 고른다
+      const all = await this.list(), at = all.findIndex(d => d.deviceId === req.avoid);
+      const rest = all.slice(at + 1).concat(all.slice(0, Math.max(at, 0))).filter(d => d.deviceId !== req.avoid);
+      const rank = d => { const f = labelFacing(d.label); return f === want ? 0 : f ? 2 : 1; };
+      rest.sort((a, b) => rank(a) - rank(b));
+      for (const d of rest){ s = await quiet({ deviceId: { exact: d.deviceId } }); if (s) break; }
+    }
+    if (s) return s;
+    this.switched = false;                                                      // ③ 바꿀 카메라가 없다 → 쓰던 카메라를 다시 켠다
+    s = req.avoid ? await quiet({ deviceId: { exact: req.avoid } }) : null;
+    return s || this.open({ facingMode: { ideal: want } });
+  },
+  async start(req){
+    if (typeof req === 'string') req = { facing: req };
+    const stream = await this.pick(req);
     this.stream = stream; this.track = stream.getVideoTracks()[0]; this.wbLock = false;
     const v = this.el; v.srcObject = stream; v.muted = true; v.playsInline = true;
     try { await v.play(); } catch (e) {}
@@ -1019,7 +1068,11 @@ const RealCam = {
     this.caps = { hasManual, lockable: em.includes('manual'), expMin: et && et.min, expMax: et && et.max, expStep: (et && et.step) || 0,
       hasIso: !!iso && Number.isFinite(iso.min) && iso.min > 0 && iso.max > iso.min * 1.5, isoMin: iso && iso.min, isoMax: iso && iso.max,
       wb: Array.isArray(c.whiteBalanceMode) && c.whiteBalanceMode.includes('manual') };
-    this.facing = st.facingMode || facing; this.label = this.track.label || '';
+    const all = await this.list();
+    this.label = this.track.label || ''; this.devId = st.deviceId || '';
+    this.count = all.length; this.index = Math.max(0, all.findIndex(d => d.deviceId === this.devId));
+    const f = (st.facingMode === 'user' || st.facingMode === 'environment') ? st.facingMode : labelFacing(this.label);
+    this.known = !!f; this.facing = f;                                           // 방향을 모르면 '' (좌우 뒤집기 안 함)
     this.track.addEventListener('ended', onTrackEnded);
     return this.caps;
   },
@@ -1149,12 +1202,14 @@ function errHtml(kind){
   return '<span class="t">' + t + '</span>' + body;
 }
 let starting = false;
-async function startReal(){
+async function startReal(req){
   if (starting) return false;
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ startFailed('insecure'); return false; }
   starting = true; const b = $('#btnStart'); b.disabled = true;
-  try { await startEngine(RealCam, S.facing); }
+  try { await startEngine(RealCam, req || { facing: S.facing, deviceId: S.camId || '' }); }
   catch (e){ starting = false; b.disabled = false; startFailed(errKind(e)); return false; }
+  if (RealCam.known){ S.facing = RealCam.facing; S.camId = ''; } else S.camId = RealCam.devId || '';
+  save(); showInstrument();
   starting = false; b.disabled = false; return true;
 }
 function startFailed(kind){
@@ -1168,19 +1223,38 @@ async function startSim(){
 function showInstrument(){
   $('#start').hidden = true; $('#inst').hidden = false;
   $('#demoBar').hidden = !(cam && cam.sim);
-  $('#btnSwap').hidden = !!(cam && cam.sim);
-  $('#camChip').textContent = cam && cam.sim ? '연습 모드' : (cam && cam.facing === 'user' ? '전면 카메라' : '후면 카메라');
+  $('#btnSwap').hidden = !!(cam && cam.sim) || (cam === RealCam && RealCam.count === 1);
+  $('#camChip').textContent = camName();
   $('#btnSwitchSrc').textContent = cam && cam.sim ? '카메라로 바꾸기' : '연습 모드(가상 전등)로 바꾸기';
-  $$('#segFacing button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.facing === S.facing)));
+  const shown = (cam === RealCam && RealCam.known) ? RealCam.facing : S.facing;
+  $$('#segFacing button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.facing === shown)));
   requestAnimationFrame(() => { drawChart(); drawSpark(); });
+}
+function camName(){
+  if (!cam) return S.facing === 'user' ? '전면 카메라' : '후면 카메라';
+  if (cam.sim) return '연습 모드';
+  if (cam.known) return cam.facing === 'user' ? '전면 카메라' : '후면 카메라';
+  return cam.count > 1 ? '카메라 ' + (cam.index + 1) : '카메라';
 }
 function showFinderMsg(t){ $('#finderMsgT').textContent = t; $('#finderMsg').hidden = false; }
 function hideFinderMsg(){ $('#finderMsg').hidden = true; }
 function setSimD(d){ SimCam.d = clamp(d, 5, 300); const s = $('#simD'); s.value = String(clamp(Math.round(d), 10, 100)); $('#simDv').textContent = fmtD(SimCam.d) + ' cm'; }
+let switching = false;
 async function switchFacing(f){
-  S.facing = f || (S.facing === 'user' ? 'environment' : 'user'); save();
-  if (cam && cam.sim){ showInstrument(); return; }
-  await stopEngine(); await sleep(180); await startReal();
+  if (cam && cam.sim){ S.facing = f || (S.facing === 'user' ? 'environment' : 'user'); save(); showInstrument(); return; }
+  if (switching || starting) return;
+  const live = cam === RealCam && !!RealCam.track;
+  const cur = live && RealCam.known ? RealCam.facing : '';                       // 설정값이 아니라 지금 켜진 카메라가 기준
+  if (f && cur === f){ showInstrument(); return; }
+  const target = f || ((cur || S.facing) === 'user' ? 'environment' : 'user');
+  const req = live ? { facing: target, swap: true, avoid: RealCam.devId } : { facing: target };
+  switching = true; const sw = $('#btnSwap'); sw.disabled = true;
+  try {
+    hideFinderMsg(); await stopEngine(); await sleep(120);
+    const ok = await startReal(req);
+    if (!ok){ S.facing = target; S.camId = ''; save(); }
+    else if (live) toast(RealCam.switched ? (RealCam.known ? camName() + '로 바꿨어요.' : '카메라를 바꿨어요. (' + camName() + ')') : (RealCam.count > 1 ? '카메라를 바꾸지 못했어요. 한 번 더 눌러 보세요.' : '이 기기에는 카메라가 하나뿐이에요.'));
+  } finally { switching = false; sw.disabled = false; }
 }
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden){ if (E.running && cam && !cam.sim){ E.resume = true; await stopEngine(); } }
