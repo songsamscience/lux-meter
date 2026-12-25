@@ -41,7 +41,7 @@
   --line-1:#282D34;--line-2:#4A525E;
   --text-1:#F5F6F8;--text-2:#C2C8D1;--text-3:#939CA9;
   --accent:#FFC23D;--accent-ink:#1F1500;--accent-text:#FFD074;--accent-soft:rgba(255,194,61,.13);
-  --num:#FFF0CC;--lamp:#FFC23D;--beam-a:rgba(255,194,61,.62);--beam-b:rgba(255,194,61,.07);--curve:#93B8FF;--wash:rgba(255,190,60,.30);
+  --num:#FFF0CC;--lamp:#FFC23D;--beam-a:rgba(255,194,61,.62);--beam-b:rgba(255,194,61,.07);--curve:#93B8FF;--band:rgba(147,184,255,.17);--wash:rgba(255,190,60,.30);
   --focus:#9CC7FF;--ok:#5BD6A0;--warn:#FFB454;--danger:#FF9490;
   --shadow-1:0 0 #0000;
   --shadow-3:0 24px 64px -16px rgba(0,0,0,.75);
@@ -53,7 +53,7 @@
   --line-1:#DDE1E6;--line-2:#A9B1BC;
   --text-1:#191C21;--text-2:#434A55;--text-3:#5B6370;
   --accent:#F7B71C;--accent-ink:#241800;--accent-text:#7D4B00;--accent-soft:rgba(247,183,28,.20);
-  --num:#191C21;--lamp:#E59A00;--beam-a:rgba(229,154,0,.62);--beam-b:rgba(229,154,0,.07);--curve:#2C62C9;--wash:rgba(255,190,40,.42);
+  --num:#191C21;--lamp:#E59A00;--beam-a:rgba(229,154,0,.62);--beam-b:rgba(229,154,0,.07);--curve:#2C62C9;--band:rgba(44,98,201,.13);--wash:rgba(255,190,40,.42);
   --focus:#0F6FB8;--ok:#0B7A55;--warn:#A85400;--danger:#C0282D;
   --shadow-1:0 1px 2px rgba(25,28,33,.12);
   --shadow-3:0 2px 6px rgba(25,28,33,.08),0 24px 56px -16px rgba(25,28,33,.32);
@@ -136,7 +136,7 @@ img,svg,canvas,video{display:block;max-width:100%}
 /* ── 시작 화면 ───────────────────────────────────── */
 .start{min-height:calc(100dvh - 72px);display:grid;align-content:center;padding:4px 0 24px}
 .start-card{width:min(100%,440px);margin:0 auto;display:grid;gap:16px}
-.start-art{width:100%;border-radius:var(--r-l);overflow:hidden;background:#0A0C0F}
+.start-art{width:100%;border-radius:var(--r-l);overflow:hidden;background:radial-gradient(120% 90% at 22% 42%,#2A2416 0%,#171922 55%,#12141B 100%)}
 .start-art svg{width:100%;height:auto}
 .start-art text{font-family:var(--font-ui);font-weight:600;font-size:11px;fill:#A9B1BD}
 .start-copy{display:grid;gap:4px}
@@ -191,8 +191,17 @@ img,svg,canvas,video{display:block;max-width:100%}
 .head.aim .finder{width:min(100%,46vh);width:min(100%,46dvh);justify-self:center}
 
 .readout{min-width:0;display:grid;gap:3px;align-content:center}
-.ro-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.ro-title{font-size:13px;font-weight:600;color:var(--text-3);white-space:nowrap}
+.src{display:flex;min-width:0;padding:3px;margin-bottom:2px}      /* 실제 카메라 ↔ 연습: 고른 쪽에만 점과 재는 방식을 붙인다 */
+.src button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:32px;padding:0 7px;font-size:13px}
+.src button::before{inset:-6px 0}
+.src button[aria-pressed="true"]{flex-grow:3}
+.src button[aria-busy="true"]{animation:pulse 1s ease-in-out infinite}
+.src .dot{display:none;width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.src button[aria-pressed="true"] .dot{display:block}
+.src.rel .dot{background:var(--warn)}.src #srcSim .dot{background:var(--focus)}
+.src .k{font-weight:500;color:var(--text-2)}.src .k:empty{display:none}
+.ro-title{font-size:12px;font-weight:600;line-height:1.3;color:var(--text-3);white-space:nowrap}
+.head:not(.ph) .ro-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}      /* 사진 방식에서만 「마지막에 잰 밝기」라고 보인다 */
 .chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:99px;background:var(--surface-3);color:var(--text-2);font-size:12px;font-weight:600;white-space:nowrap;border:0}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .chip.rel .dot{background:var(--warn)}
@@ -210,8 +219,17 @@ img,svg,canvas,video{display:block;max-width:100%}
 .ro-status.warn .dot{background:var(--warn)}
 .ro-status.busy .dot{background:var(--focus);animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
-.zero-chip{position:relative;justify-self:start;color:var(--text-1)}
-.zero-chip::before{content:"";position:absolute;inset:-8px 0}
+.ro-acts{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.zero-chip,.act-chip{position:relative;color:var(--text-1)}
+.zero-chip::before,.act-chip::before{content:"";position:absolute;inset:-10px 0}
+.act-chip{height:30px;padding:0 13px;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:800}
+/* 옮길 방향 화살표: 전등이 있는 쪽에서 원 가운데를 가리킨다 */
+.aimv{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.aimv[hidden]{display:none}
+.aimv path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.aimv .a-bk{stroke:rgba(4,6,11,.82);stroke-width:9.5}
+.aimv .a-fg{stroke:#FFB454;stroke-width:4.6}
+.aimv.soft .a-fg{stroke:#F3F5FA}
 
 .gauge{grid-column:1/-1;--p:0%}
 .g-track{position:relative;height:12px;border-radius:4px;background:var(--surface-3)}
@@ -234,6 +252,8 @@ img,svg,canvas,video{display:block;max-width:100%}
 
 /* ── 안내 카드 (재기 전 → 예상 → 견주기 → 정리) ─────── */
 .coach{background:var(--surface-1);border-radius:var(--r-l);padding:13px 16px 15px;display:grid;gap:10px}
+.coach.wide{display:none}
+.coach .tips{list-style:decimal;padding-left:20px;display:grid;gap:4px;font-size:13px;line-height:1.5;color:var(--text-2)}
 .coach h2{font-size:13px;font-weight:600;color:var(--accent-text);line-height:1.3}
 .coach .q{font-size:15px;font-weight:600;line-height:1.5;color:var(--text-1)}
 .nb{white-space:nowrap}
@@ -317,24 +337,34 @@ img,svg,canvas,video{display:block;max-width:100%}
 .todo .cnt{flex:none;color:var(--text-3);font-weight:600}
 
 /* 줄자: 0 cm에 전등, 손잡이가 기기. 점 = 재기로 한 거리, 채운 점 = 잰 거리 */
-.rail{padding:0 16px 0 20px}
-.rail-in{position:relative;height:62px;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;--f:0}
-.rail-in::before{content:"";position:absolute;inset:0 -16px 0 -20px}
-.rail-beam{position:absolute;left:0;top:1px;height:30px;width:calc(var(--f) * 100%);background:linear-gradient(90deg,var(--beam-a),var(--beam-b));clip-path:polygon(0 50%,100% 0,100% 100%);pointer-events:none}
-.rail-lamp{position:absolute;left:-15px;top:1px;width:30px;height:30px;pointer-events:none}
-.rail-tape{position:absolute;left:0;right:0;top:35px;height:6px;border-radius:2px;background:var(--surface-3);pointer-events:none}
+/* 빛 퍼짐 줄자: 위는 빛이 퍼지는 그림, 아래는 거리 줄자. --hc = 그림 높이 */
+.stage{background:var(--surface-1);border-radius:var(--r-l);padding:11px 24px 8px 28px;display:grid;gap:6px;min-width:0}
+.stage[hidden]{display:none}
+.stage-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-left:-12px;font-size:13px;line-height:1.4;color:var(--text-2);min-height:1.4em}
+.stage-cap b{font-size:15px;font-weight:800;color:var(--text-1);white-space:nowrap}
+.rail-in{position:relative;--hc:64px;height:calc(var(--hc) + 66px);touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;--f:0}
+.rail-in::before{content:"";position:absolute;inset:0 -24px 0 -28px}
+.spread{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.sp-far{fill:none;stroke:var(--line-2);stroke-width:1;stroke-dasharray:3 4}
+.sp-cone{fill:var(--lamp);opacity:.2}
+.sp-pan{fill:var(--surface-0)}
+.sp-lit{fill:var(--lamp)}
+.sp-grid{fill:none;stroke:var(--text-2);stroke-width:1;opacity:.6}
+.sp-cell{fill:none;stroke:var(--text-1);stroke-width:2}
+.sp-out{fill:none;stroke:var(--lamp);stroke-width:1.5}
+.rail-lamp{position:absolute;left:-15px;top:calc(var(--hc) / 2 - 15px);width:30px;height:30px;pointer-events:none}
+.rail-tape{position:absolute;left:0;right:0;top:calc(var(--hc) + 39px);height:6px;border-radius:2px;background:var(--surface-3);pointer-events:none}
 .rail-marks{pointer-events:none}
-.rail-marks b{position:absolute;top:33px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--surface-0);border:2px solid var(--line-2)}
+.rail-marks b{position:absolute;top:calc(var(--hc) + 37px);width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--surface-1);border:2px solid var(--line-2)}
 .rail-marks b.done{background:var(--lamp);border-color:var(--lamp)}
-.rail-marks u{position:absolute;top:35px;width:1.5px;height:6px;margin-left:-.75px;background:var(--text-3);opacity:.6}
-.rail-marks b.sel{box-shadow:0 0 0 2px var(--surface-0),0 0 0 4px var(--text-1)}
-.rail-marks s{position:absolute;top:50px;transform:translateX(-50%);font-size:12px;line-height:12px;color:var(--text-3);text-decoration:none}
-.rail-dev{position:absolute;left:calc(var(--f) * 100%);top:0;width:28px;height:32px;margin-left:-14px;color:var(--text-1);border-radius:8px;cursor:grab;touch-action:none}
+.rail-marks u{position:absolute;top:calc(var(--hc) + 39px);width:1.5px;height:6px;margin-left:-.75px;background:var(--text-3);opacity:.6}
+.rail-marks b.sel{box-shadow:0 0 0 2px var(--surface-1),0 0 0 4px var(--text-1)}
+.rail-marks s{position:absolute;top:calc(var(--hc) + 53px);transform:translateX(-50%);font-size:12px;line-height:12px;color:var(--text-2);text-decoration:none}
+.rail-dev{position:absolute;left:calc(var(--f) * 100%);top:calc(var(--hc) + 4px);width:28px;height:32px;margin-left:-14px;color:var(--text-1);border-radius:8px;cursor:grab;touch-action:none}
 .rail-dev::before{content:"";position:absolute;inset:-6px -10px -14px}
 .rail-dev svg{position:relative;width:28px;height:32px;pointer-events:none}
 .rail-in.drag .rail-dev{cursor:grabbing}
 .rail-in:not(.drag) .rail-dev{transition:left var(--dur-ui) var(--ease-out)}
-.rail-in:not(.drag) .rail-beam{transition:width var(--dur-ui) var(--ease-out)}
 .rail-in.free .rail-marks b{display:none}
 
 .ab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:stretch}
@@ -404,13 +434,23 @@ img,svg,canvas,video{display:block;max-width:100%}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:18px;height:0;border-top:2px dashed var(--curve)}
 .legend i.pt{width:9px;height:9px;border:0;border-radius:50%;background:var(--lamp)}
+.legend i.pt.hollow{background:none;border:2px solid var(--lamp)}
+.legend i.bd{width:18px;height:10px;border:0;border-radius:2px;background:var(--band)}
+.legend{align-items:center;min-height:48px}
+.legend .toggle{margin-left:auto}
+.legend [hidden]{display:none}
+.g-note{padding:0 16px 13px;font-size:13px;line-height:1.5;color:var(--text-1)}
+.seg.sm{padding:3px;gap:3px}
+.seg.sm button{min-height:30px;font-size:13px;padding:0 10px}
+.seg.sm button::before{inset:-8px 0}
+.c-v .u.bad{color:var(--warn);font-weight:700}
 .toggle{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 11px;border-radius:99px;border:1px solid var(--line-2);background:none;color:var(--text-2);font-size:13px;font-weight:600;white-space:nowrap}
 .toggle::after{content:"";position:absolute;inset:-6px 0}
 .toggle::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
 .toggle[aria-pressed="true"]{border-color:var(--curve);color:var(--text-1)}
 .toggle[aria-pressed="true"]::before{background:var(--curve);border-color:var(--curve)}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.tools .sp{flex:1}
+.tools .sp{flex:1}.tools .danger{margin-left:auto}
 
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0}
 .stat{padding:0 8px;text-align:center}
@@ -440,19 +480,21 @@ img,svg,canvas,video{display:block;max-width:100%}
 
 /* ── 낮은 휴대폰 ──────────────────────────────────── */
 @media (max-height:700px) and (max-width:639px){
-  .rail-in{height:44px}
-  .rail-marks s{display:none}
+  .rail-in{--hc:48px}
+  .stage{padding-top:9px;padding-bottom:6px}
   .dock{gap:6px}
   .ab .btn,.stepper{height:50px;min-height:50px}
   .st-field{line-height:50px}
   .ro-status{min-height:1.35em}
 }
 
+@media (max-width:359px){#panelHunt .card-h{flex-wrap:wrap;gap:0 8px;padding-top:6px}}      /* 좁은 화면: 「예상하지 않고 재기」가 카드 밖으로 밀리지 않게 */
+
 /* ── 태블릿 세로 ─────────────────────────────────── */
 @media (min-width:600px) and (max-width:859px) and (min-height:521px){
   .finder{width:196px}.head{padding:14px;column-gap:22px}
   .ro-value{font-size:80px}.ro-value.long{font-size:64px}
-  .ro-title,.ro-status{font-size:15px}
+  .ro-status{font-size:15px}
 }
 
 /* ── 넓은 화면 ───────────────────────────────────── */
@@ -463,13 +505,28 @@ img,svg,canvas,video{display:block;max-width:100%}
   .main{padding-bottom:20px}
   .inst{grid-template-columns:minmax(300px,40%) minmax(0,1fr);gap:16px;align-items:start}
   .col-left{position:sticky;top:12px}
-  .actionbar{position:static;padding:14px 14px 16px;background:var(--surface-1);border:0;border-radius:var(--r-l);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .actionbar{position:sticky;bottom:0;z-index:5;padding:14px 14px 16px;background:var(--surface-1);border:0;border-radius:var(--r-l);-webkit-backdrop-filter:none;backdrop-filter:none}
   .actionbar .rail-marks b{background:var(--surface-1)}
   .actionbar .rail-marks b.done{background:var(--lamp)}
   .actionbar .rail-marks b.sel{box-shadow:0 0 0 2px var(--surface-1),0 0 0 4px var(--text-1)}
   .dock{max-width:none;gap:10px}
   .tr.row{scroll-margin-bottom:12px}
+  .col-left.tall{position:static}                                /* 화면보다 길면 붙여 두지 않는다(아래가 잘려 닿지 않게 됨) */
+  .stage{border-radius:var(--r-l) var(--r-l) 0 0;margin-bottom:-12px;padding-bottom:4px}      /* 거리 고르기와 측정을 한 덩어리로 */
+  .stage:not([hidden]) + .actionbar{border-radius:0 0 var(--r-l) var(--r-l);padding-top:8px}
 }
+@media (min-width:860px) and (min-height:521px) and (max-height:830px){      /* 낮은 교실 화면(1366×768): 왼쪽 칸이 한 화면에 들어오게 */
+  .head .finder{width:clamp(120px,11vw,150px)}
+  .head.aim .finder{width:min(100%,46dvh)}
+  .head{padding:12px}
+  .coach{padding:11px 16px 12px;gap:8px}
+  .rail-in{--hc:50px}
+  .stage{padding-top:9px;gap:4px}
+  .stage:not([hidden]) + .actionbar{padding:6px 16px 14px}
+  .actionbar .btn,.actionbar .stepper{height:50px;min-height:50px}
+  .actionbar .st-field{line-height:50px}
+}
+@media (min-width:860px) and (min-height:521px) and (max-height:710px){.col-left .coach{order:3}.head .finder{width:112px}.rail-in{--hc:38px}}      /* 브라우저 틀 때문에 더 낮은 교실 화면(1366×650쯤): 줄자가 측정 막대에 가리지 않게 안내를 아래로 */
 @media (min-width:860px) and (min-height:521px){
   .topbar{padding:0 20px;min-height:60px}
   .main{padding-left:20px;padding-right:20px}
@@ -480,7 +537,7 @@ img,svg,canvas,video{display:block;max-width:100%}
   .actionbar{padding:16px 18px 18px}
   .todo{font-size:15px}
   .start{padding:0 0 60px}
-  .start-card{width:min(100%,980px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:center}
+  .start-card{width:min(100%,1160px);grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px;align-items:center}
 }
 @media (min-width:1180px) and (min-height:521px){.inst{grid-template-columns:440px minmax(0,1fr);gap:20px}}
 @media (min-width:860px) and (min-height:760px){.tr.row{min-height:46px}}
@@ -518,7 +575,9 @@ img,svg,canvas,video{display:block;max-width:100%}
   .cam-aim{display:none}
   .actionbar{padding:9px 12px 12px}
   .dock{gap:5px}
-  .rail-in{height:46px}.rail-marks s{display:none}
+  .rail-in{--hc:26px;height:calc(var(--hc) + 58px)}.rail-marks s{display:none}
+  .coach{order:3}.stage{padding-top:6px;padding-bottom:0;margin-bottom:-8px}.stage-cap{display:none}      /* 눕힌 화면은 낮다: 줄자와 측정을 먼저, 안내는 그 아래 */
+  .stage:not([hidden]) + .actionbar{padding-top:2px}.stage:not([hidden]) + .actionbar .todo{display:none}
   .ab .btn,.stepper{height:46px;min-height:46px}
   .st-field{line-height:46px}
   .start{min-height:0;padding:0 0 16px}
@@ -623,11 +682,11 @@ img,svg,canvas,video{display:block;max-width:100%}
 .toast button{position:relative;flex:none;border:0;background:none;color:#FFD074;font-weight:800;font-size:13px;padding:6px 4px}
 .toast button::before{content:"";position:absolute;inset:-8px}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}}
-@media (min-width:860px) and (min-height:521px),(min-width:640px) and (max-height:520px) and (orientation:landscape){.toast{bottom:24px}.coach .nar{display:none}}
+@media (min-width:860px) and (min-height:521px),(min-width:640px) and (max-height:520px) and (orientation:landscape){.toast{bottom:24px}.coach .nar{display:none}.coach.wide{display:grid}}
 @media (min-width:640px) and (max-height:520px) and (orientation:landscape){.toast{left:75%;max-width:46vw}body>.unav-card{left:75%;width:min(400px,46vw)}}   /* 눕힌 휴대폰: 왼쪽의 측정 단추를 가리지 않게 */
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:1ms !important;transition-duration:1ms !important}}
-@media (min-width:640px) and (min-height:385px) and (max-height:520px) and (orientation:landscape){.rail-in{height:62px}.rail-marks s{display:block}}
+@media (min-width:640px) and (min-height:385px) and (max-height:520px) and (orientation:landscape){.rail-in{--hc:26px;height:calc(var(--hc) + 72px)}.rail-marks s{display:block}}
 @media print{
   body.print-help{background:#fff}
   body.print-help .app,body.print-help .toast,body.print-help .sheet-backdrop,body.print-help .sheet-head .acts,body.print-help .man-nav,body.print-help .sheet-wrap:not(#sheetHelp){display:none !important}
@@ -726,16 +785,18 @@ img,svg,canvas,video{display:block;max-width:100%}
             <video class="feed" id="video" playsinline muted autoplay></video>
             <div class="ring" aria-hidden="true"></div>
             <svg class="ring-p" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="100"/></svg>
+            <svg class="aimv" id="aim" viewBox="-50 -50 100 100" aria-hidden="true" hidden><g id="aimG"><path class="a-bk" d="M40 0H17M26 -8 17 0 26 8"/><path class="a-fg" d="M40 0H17M26 -8 17 0 26 8"/></g></svg>
             <span class="cam-chip" id="camChip">후면 카메라</span>
             <button class="cam-aim" id="btnAim" type="button" aria-pressed="false" aria-label="카메라 화면 크게 보기" title="카메라 화면 크게 보기"><i data-i="grow"></i></button>
             <button class="cam-swap" id="btnSwap" type="button" aria-label="카메라 전환" title="카메라 전환"><i data-i="swap"></i></button>
             <div class="finder-msg" id="finderMsg" hidden><span id="finderMsgT">카메라가 멈췄어요.</span><button class="btn primary" id="btnRestart" type="button">다시 켜기</button></div>
           </div>
           <div class="readout">
-            <div class="ro-top"><span class="ro-title" id="roTitle">지금 밝기</span><span class="chip" id="modeChip"><span class="dot"></span><span id="modeChipT">lx 모드</span></span></div>
+            <div class="seg src" id="segSrc" role="group" aria-label="재는 방법: 실제 카메라 또는 연습"><button id="srcReal" type="button" data-src="real" aria-pressed="true"><span class="dot" aria-hidden="true"></span><span>실제</span><span class="k" id="srcRealK"></span></button><button id="srcSim" type="button" data-src="sim" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span>연습</span><span class="k" id="srcSimK"></span></button></div>
+            <span class="ro-title" id="roTitle">지금 밝기</span>
             <div class="ro-value" id="roValue" aria-live="off"><span class="digits num" id="digits"><i>—</i></span><span class="ro-unit" id="roUnit">lx</span></div>
             <div class="ro-status" id="roStatus"><span class="dot"></span><span id="roStatusT">카메라를 준비하는 중…</span></div>
-            <button class="chip zero-chip" id="zeroChip" type="button" hidden></button>
+            <div class="ro-acts"><button class="chip act-chip" id="roAct" type="button" hidden></button><button class="chip zero-chip" id="zeroChip" type="button" hidden></button></div>
           </div>
           <div class="gauge" id="gauge" aria-hidden="true">
             <div class="g-track"><div class="g-fill"></div><div class="g-pin"></div></div>
@@ -744,20 +805,23 @@ img,svg,canvas,video{display:block;max-width:100%}
           </div>
         </section>
 
+        <section class="coach" id="coach" aria-label="안내" hidden></section>
+        <!-- 빛 퍼짐 줄자: 0 cm에 전등, 손잡이가 기기. 거리가 늘면 같은 빛이 더 넓은 칸으로 퍼진다 -->
+        <section class="stage" id="rail" aria-label="거리와 빛의 퍼짐">
+          <p class="stage-cap"><b id="stageT"></b><span id="stageS"></span></p>
+          <div class="rail-in" id="railIn">
+            <svg class="spread" id="spread" aria-hidden="true"></svg>
+            <svg class="rail-lamp" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="var(--lamp)" opacity=".28"/><circle cx="15" cy="15" r="8.500" fill="var(--lamp)"/></svg>
+            <div class="rail-tape"></div>
+            <div class="rail-marks" id="railMarks" aria-hidden="true"></div>
+            <div class="rail-dev" id="railDev" role="slider" tabindex="0" aria-label="전등에서 기기까지 거리" aria-valuemin="1" aria-valuemax="100" aria-valuenow="20" aria-valuetext="20 cm">
+              <svg viewBox="0 0 28 32" aria-hidden="true"><path d="M14 27v6M9 31h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/><rect x="9" y="0" width="11" height="28" rx="3" fill="currentColor"/><rect x="16.500" y="3" width="3.500" height="22" rx="1" fill="var(--curve)"/><rect x="5.500" y="5" width="5" height="6" rx="1.500" fill="currentColor"/></svg>
+            </div>
+          </div>
+        </section>
         <div class="actionbar" id="actionbar">
           <div class="dock" id="dock">
             <p class="todo" id="todo"><span id="todoT" aria-live="polite"></span><button class="link" id="todoAct" type="button" hidden>그래프 보기</button><span class="cnt num" id="todoCnt"></span></p>
-            <div class="rail" id="rail">
-              <div class="rail-in" id="railIn">
-                <div class="rail-beam"></div>
-                <svg class="rail-lamp" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="var(--lamp)" opacity=".28"/><circle cx="15" cy="15" r="8.500" fill="var(--lamp)"/></svg>
-                <div class="rail-tape"></div>
-                <div class="rail-marks" id="railMarks" aria-hidden="true"></div>
-                <div class="rail-dev" id="railDev" role="slider" tabindex="0" aria-label="전등에서 기기까지 거리" aria-valuemin="1" aria-valuemax="100" aria-valuenow="20" aria-valuetext="20 cm">
-                  <svg viewBox="0 0 28 32" aria-hidden="true"><path d="M14 27v6M9 31h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/><rect x="9" y="0" width="11" height="28" rx="3" fill="currentColor"/><rect x="16.500" y="3" width="3.500" height="22" rx="1" fill="var(--curve)"/><rect x="5.500" y="5" width="5" height="6" rx="1.500" fill="currentColor"/></svg>
-                </div>
-              </div>
-            </div>
             <div class="ab" id="ab">
               <div class="stepper" id="abStep" role="group" aria-label="전등에서 카메라까지 거리">
                 <button class="st-btn" id="dMinus" type="button" aria-label="거리 줄이기"><i data-i="minus"></i></button>
@@ -772,7 +836,6 @@ img,svg,canvas,video{display:block;max-width:100%}
             </div>
           </div>
         </div>
-        <section class="coach" id="coach" aria-label="안내" hidden></section>
       </div>
 
       <section class="work" aria-label="기록">
@@ -791,14 +854,16 @@ img,svg,canvas,video{display:block;max-width:100%}
               <p class="hint tbl-foot" id="tblFoot">줄을 누르면 그 거리를 다시 잴 수 있어요.</p>
             </div>
             <div class="card c-graph">
-              <div class="card-h"><h2>거리–밝기 그래프</h2><button class="toggle" id="btnFit" type="button" aria-pressed="false">예상 곡선</button></div>
+              <div class="card-h"><h2>그래프</h2><div class="seg sm" id="gKind" role="group" aria-label="그래프 종류"><button id="gkE" type="button" aria-pressed="true">거리–밝기</button><button id="gkK" type="button" aria-pressed="false">법칙 확인</button></div></div>
               <div class="chart-wrap"><canvas id="chart" role="img" aria-label="거리에 따른 밝기 그래프"></canvas></div>
-              <p class="legend"><span><i class="pt"></i>잰 값</span><span id="lgGs" hidden><i class="gs"></i>내 예상</span><span id="lgFit" hidden><i></i>밝기가 거리의 제곱에 반비례할 때</span></p>
+              <p class="legend"><span><i class="pt"></i>잰 값</span><span id="lgBad" hidden><i class="pt hollow"></i>넘침·원 밖</span><span id="lgGs" hidden><i class="gs"></i>내 예상</span><span id="lgFit" hidden><i></i>밝기가 거리의 제곱에 반비례할 때</span><span id="lgBand" hidden><i class="bd"></i>1에서 ±10% 안</span><button class="toggle" id="btnFit" type="button" aria-pressed="false">예상 곡선</button></p>
+              <p class="g-note" id="gNote" hidden></p>
             </div>
           </div>
           <div class="tools">
             <button class="btn secondary sm" id="btnCopy" type="button"><i data-i="copy"></i>표 복사</button>
             <button class="btn secondary sm" id="btnImage" type="button"><i data-i="down"></i>이미지 저장</button>
+            <button class="btn secondary sm" id="btnPdf" type="button"><i data-i="down"></i>PDF 저장</button>
             <span class="sp"></span>
             <button class="btn danger sm" id="btnClearAll" type="button"><i data-i="trash"></i>모두 지우기</button>
           </div>
@@ -818,6 +883,7 @@ img,svg,canvas,video{display:block;max-width:100%}
           </div>
           <div class="tools">
             <button class="btn secondary sm" id="btnHuntImg" type="button"><i data-i="down"></i>이미지 저장</button>
+            <button class="btn secondary sm" id="btnHuntPdf" type="button"><i data-i="down"></i>PDF 저장</button>
             <span class="sp"></span>
             <button class="btn danger sm" id="btnHuntNew" type="button"><i data-i="trash"></i>처음부터 다시</button>
           </div>
@@ -855,6 +921,10 @@ img,svg,canvas,video{display:block;max-width:100%}
       <div class="man">
         <nav class="man-nav" aria-label="설명서 바로 가기"><button type="button" data-go="manSet">설치</button><button type="button" data-go="manCam">카메라</button><button type="button" data-go="manMeasure">측정</button><button type="button" data-go="manResult">결과 보기</button><button type="button" data-go="manBetter">정확하게</button><button type="button" data-go="manFix">안 될 때</button></nav>
         <p class="man-lead">스마트폰이나 태블릿의 카메라로 빛의 밝기를 재는 도구예요. 전등에서 멀어질수록 밝기가 어떻게 달라지는지 거리별로 기록할 수 있어요.</p>
+        <div class="man-box">
+          <p class="man-box-t">조도가 뭐예요?</p>
+          <p><em>조도</em>는 어떤 면에 닿는 빛의 양이에요. 단위는 <em>럭스(lx)</em>예요. 같은 전등이라도 가까이 있는 책상은 조도가 높고, 멀리 있는 책상은 조도가 낮아요. 이 도구는 카메라 렌즈가 있는 자리의 조도를 어림해서 보여 줘요.</p>
+        </div>
 
         <section>
           <h3><span class="no">1</span>준비물</h3>
@@ -935,8 +1005,9 @@ img,svg,canvas,video{display:block;max-width:100%}
           </figure>
           <ol>
             <li>기기를 첫 거리(예: 20 cm)에 놓고, 카메라 화면의 <em>원 안에 전등</em>이 오게 맞춰요.</li>
-            <li>아래 줄자의 거리를 지금 거리와 맞춰요. 기기 그림을 끌거나 −, + 를 눌러요. 줄자에 없는 거리는 숫자를 직접 입력해요.</li>
-            <li><em>측정</em>을 누르고 손을 떼요. 2초쯤 뒤에 값이 표에 기록돼요. 사진으로 재는 기기는 사진을 세 장 찍어서 조금 더 걸려요.</li>
+            <li>줄자의 거리를 지금 거리와 맞춰요. 기기 그림을 끌거나 −, + 를 눌러요. 줄자에 없는 거리는 숫자를 직접 입력해요. 줄자 위 그림은 그 거리에서 빛이 얼마나 넓게 퍼지는지 보여 줘요.</li>
+            <li>카메라 화면 옆의 한 줄 안내를 봐요. 「전등이 원에 걸렸어요」처럼 먼저 고칠 것이 있으면 화살표와 함께 알려 줘요.</li>
+            <li><em>측정</em>을 누르고 손을 떼요. 2초쯤 뒤에 값이 표에 기록돼요. 여러 번 잰 값 가운데 튄 것은 빼고 평균을 내요. 사진으로 재는 기기는 사진을 세 장 찍어서 조금 더 걸려요.</li>
             <li>다음 거리가 자동으로 선택돼요. 기기를 그 거리로 옮기고 다시 측정해요.</li>
             <li>첫 거리를 재면 2배, 3배 거리의 밝기를 묻는 질문이 나와요. 예상을 고르고 재면 내 예상과 잰 값을 견줄 수 있어요.</li>
             <li>다시 재고 싶은 거리는 표의 줄이나 줄자에서 고른 뒤 측정해요. 새 값으로 바뀌어요.</li>
@@ -949,8 +1020,10 @@ img,svg,canvas,video{display:block;max-width:100%}
             <li><em>밝기 비</em>는 가장 가까운 거리에서 잰 값을 기준(1배)으로 한 비율이에요. 「약 1/4배」는 기준의 4분의 1이라는 뜻이에요.</li>
             <li>거리 옆의 「2배, 3배」는 기준 거리의 몇 배인지 알려 줘요.</li>
             <li>휴대폰에서는 표 위의 <em>그래프</em>를 눌러 바꿔 봐요. 그래프의 점을 누르면 그 거리의 값이 보여요.</li>
-            <li>그래프에서 <em>예상 곡선</em>을 켜면 밝기가 거리의 제곱에 반비례할 때의 곡선과 견줘 볼 수 있어요.</li>
-            <li><em>표 복사</em>는 스프레드시트에 붙여 넣을 때, <em>이미지 저장</em>은 결과를 사진으로 남길 때 써요.</li>
+            <li>그래프에서 <em>예상 곡선</em>을 켜면 밝기가 거리의 제곱에 반비례할 때의 곡선과 견줘 볼 수 있어요. 예상을 고른 뒤에 켤 수 있어요.</li>
+            <li><em>법칙 확인</em>은 「거리 × 거리 × 밝기」를 점으로 찍어요. 밝기가 거리의 제곱에 반비례하면 이 값이 어느 거리에서나 같아서 점들이 1 둘레에 나란히 놓여요. 먼 거리에서 올라가면 주변 빛이 섞였을 수 있고, 가까운 거리에서 처지면 전등이 넓거나 빛이 넘쳤을 수 있어요.</li>
+            <li>밝기 아래의 <em>±</em>는 재는 동안 값이 흔들린 정도예요. <em>넘침</em>은 빛이 너무 밝아서, <em>원 밖</em>은 전등 빛이 원 밖으로 나가서 실제보다 작게 나온 값이에요. 이런 값은 다시 재요.</li>
+            <li><em>표 복사</em>는 스프레드시트에 붙여 넣을 때, <em>이미지 저장</em>은 결과를 사진으로 남길 때, <em>PDF 저장</em>은 A4로 인쇄하거나 과제로 낼 때 써요.</li>
           </ul>
         </section>
 
@@ -970,7 +1043,9 @@ img,svg,canvas,video{display:block;max-width:100%}
             <li>측정을 누른 뒤에는 기기에서 손을 떼요. 손 그림자와 흔들림이 값을 바꿔요.</li>
             <li>처음부터 끝까지 같은 기기, 같은 카메라로 재요.</li>
             <li>전등이 늘 원 한가운데에 오게 해요.</li>
-            <li>주변이 밝으면 설정(위쪽 톱니바퀴)의 <em>주변 빛 빼기</em>를 써요. 전등을 끈 채로 누르면 그때의 밝기를 0으로 잡아요.</li>
+            <li>주변이 밝으면 설정(위쪽 톱니바퀴)의 <em>주변 빛 빼기</em>를 써요. 전등을 끈 채로 누르면 그때의 밝기를 0으로 잡아요. 교실 밝기가 달라지면 다시 눌러요. 빛 사냥에서는 빼지 않아요.</li>
+            <li>넓은 전등(스탠드 갓, 형광등)은 가까이에서 재면 거리가 2배가 돼도 밝기가 1/4배까지 줄지 않아요. 전등 크기의 5배보다 먼 거리부터 재요. 지름 6 cm 전등이면 30 cm부터예요.</li>
+            <li>전등이 원보다 크게 보이면 값이 작게 나와요. 더 멀리서 재거나 흰 종이를 붙여요.</li>
             <li>「빛이 아주 밝아요」가 뜨면 더 먼 거리부터 시작하거나 렌즈에 흰 종이를 붙여요.</li>
             <li>갓 없는 전구나 다른 휴대폰의 플래시가 잘 맞아요. 빛을 한곳으로 모으는 손전등은 가까운 거리에서 밝기가 덜 줄어들어요.</li>
           </ul>
@@ -993,7 +1068,7 @@ img,svg,canvas,video{display:block;max-width:100%}
             <div><dt>사진으로 재기</dt><dd>아이폰과 아이패드는 카메라가 밝기를 스스로 맞춰요. 그래서 렌즈에 흰 종이를 붙이고 사진을 찍은 다음, 사진에 적힌 노출 정보로 밝기(lx)를 계산해요. 찰칵 소리가 날 수 있어요.</dd></div>
             <div><dt>상대 밝기 모드</dt><dd>두 방법이 모두 안 되는 기기예요. 0~100 사이의 값으로 밝고 어두운 정도만 보여 줘요. 거리를 바꿔도 값이 제대로 달라지지 않아서 거리 실험에는 맞지 않아요. 다른 기기를 쓰거나 연습 모드로 해 봐요.</dd></div>
           </dl>
-          <p class="man-note">lx 값은 카메라로 어림한 값이라 전문 조도계와 다를 수 있어요. 같은 기기로 잰 값끼리 견주면 거리에 따른 변화를 알아보기에는 충분해요.</p>
+          <p class="man-note">lx 값은 카메라로 어림한 값이라 전문 조도계와 다를 수 있어요. 기기에 따라 수십 %까지 차이 날 수 있어요. 같은 기기로 잰 값끼리 견주면 거리에 따른 변화를 알아보기에는 충분해요. 「기기 점검」에서 이 카메라가 밝기에 곧게 반응하는지 볼 수 있어요.</p>
         </section>
 
         <section id="manFix">
@@ -1003,8 +1078,11 @@ img,svg,canvas,video{display:block;max-width:100%}
             <div><dt>카메라 화면에 아무것도 안 보여요</dt><dd>전환 버튼으로 반대쪽 카메라가 켜졌는지 확인해요. 렌즈를 가린 것이 없는지도 봐요.</dd></div>
             <div><dt>거리를 바꿔도 값이 거의 안 변해요</dt><dd>상대 밝기 모드일 수 있어요. 전등이 원 안에 있는지, 주변이 너무 밝지 않은지도 확인해요.</dd></div>
             <div><dt>고른 사진에 노출 정보가 없다고 나와요</dt><dd>카메라 앱으로 직접 찍은 원본 사진을 골라요. 메신저로 받은 사진이나 화면을 캡처한 그림에는 노출 정보가 없어요.</dd></div>
+            <div><dt>「흰 종이가 안 보여요」가 떠요</dt><dd>설정은 흰 종이 덮개인데 카메라에 전등이 그대로 보일 때예요. 종이를 뗐다면 「덮개 끄기」를 눌러요. 지난 시간의 설정이 남아 있을 때도 떠요.</dd></div>
+            <div><dt>「화면이 온통 밝아요」가 떠요</dt><dd>렌즈에 흰 종이를 붙였다면 「붙였어요」를 눌러요. 붙이지 않았다면 전등이 화면을 가득 채운 거예요. 더 멀리서 재요.</dd></div>
             <div><dt>값이 계속 흔들려요</dt><dd>기기를 거치대에 고정해요. 눈에 안 보이게 깜빡이는 전등도 있어요. 이때는 평균을 내서 재지만, 다른 전등으로 바꾸면 더 정확해요.</dd></div>
-            <div><dt>연습할 때 적은 기록이 안 보여요</dt><dd>연습 모드 기록과 카메라로 잰 기록은 따로 저장돼요. 연습 모드로 바꾸면 다시 보여요.</dd></div>
+            <div><dt>연습 모드에서 실제 카메라로 돌아가고 싶어요</dt><dd>밝기 숫자 바로 위의 <em>실제</em>를 눌러요. 다시 <em>연습</em>을 누르면 가상 전등으로 돌아가요.</dd></div>
+            <div><dt>연습할 때 적은 기록이 안 보여요</dt><dd>연습 모드 기록과 카메라로 잰 기록은 따로 저장돼요. 숫자 위의 <em>연습</em>을 누르면 다시 보여요.</dd></div>
             <div><dt>화면이 꺼졌다 켜진 뒤 멈췄어요</dt><dd>카메라 화면의 「다시 켜기」를 누르거나 새로 고침해요. 기록은 지워지지 않아요.</dd></div>
             <div><dt>삼성 인터넷에서 화면 색이 이상해요</dt><dd>삼성 인터넷의 다크 모드가 사이트 색을 바꿔 그린 거예요. 브라우저 메뉴에서 다크 모드를 끄면 원래 색으로 보여요. 잰 값은 달라지지 않아요.</dd></div>
           </dl>
@@ -1049,7 +1127,7 @@ img,svg,canvas,video{display:block;max-width:100%}
       </section>
       <section class="set">
         <h3>주변 빛 빼기</h3>
-        <p class="hint">전등을 끈 채로 누르면 지금 밝기를 0으로 잡아요. 주변이 밝을 때 써요.</p>
+        <p class="hint" id="zeroHint">전등을 끈 채로 누르면 지금 밝기를 0으로 잡아요. 주변이 밝을 때 써요.</p>
         <p class="live"><span id="zeroInfo">지금 밝기</span><b class="num" id="setLive">—</b></p>
         <div class="hrow"><button class="btn secondary sm" id="btnZero" type="button">지금 밝기를 0으로</button><button class="btn ghost sm" id="btnZeroOff" type="button">해제</button></div>
       </section>
@@ -1086,7 +1164,7 @@ img,svg,canvas,video{display:block;max-width:100%}
     <header class="sheet-head"><h2 id="ppTitle">렌즈에 흰 종이를 붙여요</h2><div class="acts"><button class="icon-btn" type="button" data-close aria-label="닫기"><i data-i="close"></i></button></div></header>
     <div class="sheet-body"><div class="stack">
       <p class="lead" id="ppLead"></p>
-      <figure class="fig">
+      <figure class="fig" id="ppFig">
         <svg viewBox="0 0 320 132" role="img" aria-label="휴대폰 뒷면의 카메라 렌즈를 흰 종이 한 겹으로 모두 덮고 테이프로 붙인 모습">
           <g><rect class="f-body" x="26" y="8" width="66" height="116" rx="12"/><rect x="32" y="15" width="32" height="32" rx="9" fill="var(--surface-0)" stroke="currentColor" stroke-width="1.4"/><circle cx="41" cy="24" r="5.500" fill="#0B1526" stroke="currentColor" stroke-width="1.4"/><circle cx="41" cy="38" r="5.500" fill="#0B1526" stroke="currentColor" stroke-width="1.4"/><circle cx="55" cy="31" r="5.500" fill="#0B1526" stroke="currentColor" stroke-width="1.4"/></g>
           <path class="f-line" d="M108 66h34M135 59l7 7-7 7"/>
@@ -1140,9 +1218,19 @@ img,svg,canvas,video{display:block;max-width:100%}
     <header class="sheet-head"><h2 id="imTitle">결과 이미지</h2><div class="acts"><button class="icon-btn" type="button" data-close aria-label="닫기"><i data-i="close"></i></button></div></header>
     <div class="sheet-body"><div class="stack">
       <img class="shot" id="shotImg" alt="조도계 결과 이미지">
-      <p class="hint">그림을 길게 누르면 사진에 저장할 수 있어요.</p>
+      <p class="hint" id="shotHint">그림을 길게 누르면 사진에 저장할 수 있어요.</p>
       <div class="hrow"><button class="btn primary" id="btnImgShare" type="button">공유하기</button><button class="btn secondary" id="btnImgSave" type="button">파일로 저장</button></div>
     </div></div>
+  </div>
+</div>
+
+<!-- 연습 → 실제로 바꾸지 못했을 때 -->
+<div class="sheet-wrap center" id="sheetCam" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel small">
+    <h2 id="cmTitle">아직 연습 모드예요</h2>
+    <div class="start-err" id="cmBody"></div>
+    <div class="hrow end"><button class="btn secondary" type="button" data-close>연습 계속하기</button><button class="btn primary" id="cmRetry" type="button">다시 켜기</button></div>
   </div>
 </div>
 
@@ -1335,7 +1423,7 @@ img,svg,canvas,video{display:block;max-width:100%}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = 'v2.0 · 2026-12-25';
+const APP_VERSION = 'v2.2 · 2026-12-25';
 const LS_KEY = 'songsam-luxmeter-v1';
 const qs = new URLSearchParams(location.search);
 const $ = (s, r) => (r || document).querySelector(s);
@@ -1445,7 +1533,10 @@ const SETTLE_MS = 700, SAMPLE_MS = 1500, SHOTS = 3;
 const roiC = document.createElement('canvas'), rctx = roiC.getContext('2d', { willReadFrequently: true });
 const allC = document.createElement('canvas'), actx = allC.getContext('2d', { willReadFrequently: true });
 const V = { w: 0, h: 0, side: 0, n: 1, sx: 0, sy: 0, d: 0, spans: null, omega: 0.335, aw: 0, ah: 0, at: 0, out: null };
-const hist = new Uint32Array(256);
+const hist = new Uint32Array(256), histY = new Float64Array(256);
+const HRING = Array.from({ length: 6 }, () => new Float32Array(256)); let hringI = 0;     // 최근 여섯 프레임의 코드별 밝기 합(주변 빛 빼기에 씀)
+const DARK_LIN = (DARK_CODE - 0.5) / 255 / 12.92;                                          // 코드 5.5에 해당하는 빛의 양: 이보다 어두운 화소는 셈에서 빠진다
+const litCode = pk => { const t = 0.25 * LIN[pk]; let c = DARK_CODE + 2; while (c < 255 && LIN[c] < t) c++; return c; };   // 「전등만큼 밝다」의 기준: 가장 밝은 곳의 1/4
 function setupWork(vw, vh){
   if (V.w === vw && V.h === vh) return;
   const sh = Math.min(vw, vh), d = 2 * ROI_R * sh, side = Math.max(8, Math.min(480, Math.round(d)));
@@ -1465,34 +1556,47 @@ function setupWork(vw, vh){
 function analyzeRoi(src, vw, vh){
   setupWork(vw, vh);
   rctx.drawImage(src, V.sx, V.sy, V.d, V.d, 0, 0, V.side, V.side);
-  const n = V.side, data = rctx.getImageData(0, 0, n, n).data;
-  hist.fill(0); let sum = 0, raw = 0, sat = 0;
+  const n = V.side, data = rctx.getImageData(0, 0, n, n).data, thr = V.thr || 255;
+  hist.fill(0); histY.fill(0); let sum = 0, raw = 0, sat = 0, lx = 0, ly = 0, ln = 0;
   for (let y = 0; y < n; y++){
     const x1 = V.spans[2 * y + 1];
     for (let x = V.spans[2 * y], p = (y * n + x) * 4; x <= x1; x++, p += 4){
       const r = data[p], g = data[p + 1], b = data[p + 2];
       const m = r > g ? (r > b ? r : b) : (g > b ? g : b), yl = YR * LIN[r] + YG * LIN[g] + YB * LIN[b];
-      hist[m]++; raw += yl; if (m >= DARK_CODE) sum += yl; if (m >= SAT_CODE) sat++;
+      hist[m]++; histY[m] += yl; raw += yl; if (m >= DARK_CODE) sum += yl; if (m >= SAT_CODE) sat++;
+      if (m >= thr){ lx += x; ly += y; ln++; }                 // 전등만큼 밝은 화소의 무게중심(기준은 앞 프레임에서 정함)
     }
   }
   let acc = 0, peak = 0;
   for (let c = 255; c >= 0; c--){ acc += hist[c]; if (acc >= PEAK_PX){ peak = c; break; } }
-  return { M: sum / V.n, Mraw: raw / V.n, peak, peakLin: LIN[peak], sat: sat / V.n, satN: sat };
+  const t2 = V.thr = litCode(peak); let edge = 0, en = 0;      // 원의 테두리 화소 가운데 전등만큼 밝은 것의 비율 → 전등이 원에 걸렸는지·원보다 큰지
+  for (let y = 0; y < n; y++){
+    const x0 = V.spans[2 * y], x1 = V.spans[2 * y + 1]; if (x1 < x0) continue;
+    for (let k = 0; k < 2; k++){ const p = (y * n + (k ? x1 : x0)) * 4, r = data[p], g = data[p + 1], b = data[p + 2]; en++; if ((r > g ? (r > b ? r : b) : (g > b ? g : b)) >= t2) edge++; }
+  }
+  const hb = HRING[hringI = (hringI + 1) % HRING.length]; for (let c = 0; c < 256; c++) hb[c] = histY[c] / V.n;
+  const c0 = (n - 1) / 2;
+  return { M: sum / V.n, Mraw: raw / V.n, peak, peakLin: LIN[peak], sat: sat / V.n, satN: sat, edge: en ? edge / en : 0, lit: ln / V.n, cx: ln ? (lx / ln - c0) / (n / 2) : 0, cy: ln ? (ly / ln - c0) / (n / 2) : 0 };
 }
 /* 화면 전체(작게): 원 밖에 더 밝은 빛이 있는지, 화면이 고르게 밝은지(흰 종이를 붙였는지) */
 function analyzeAll(src, vw, vh){
   setupWork(vw, vh); actx.drawImage(src, 0, 0, V.aw, V.ah);
-  const w = V.aw, h = V.ah, data = actx.getImageData(0, 0, w, h).data, r2 = (ROI_R * Math.min(w, h)) ** 2;
-  let inS = 0, outS = 0, satOut = 0, nOut = 0; const cell = new Float64Array(9), cn = new Uint32Array(9);
-  for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p += 4){
+  const w = V.aw, h = V.ah, data = actx.getImageData(0, 0, w, h).data, rr = ROI_R * Math.min(w, h), r2 = rr * rr;
+  let inS = 0, outS = 0, satOut = 0, nOut = 0, mx = 0; const cell = new Float64Array(9), cn = new Uint32Array(9), full = new Float64Array(9), fn = new Uint32Array(9);
+  if (!V.yl || V.yl.length !== w * h) V.yl = new Float32Array(w * h);
+  for (let y = 0, p = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, p += 4, i++){
     const yl = YR * LIN[data[p]] + YG * LIN[data[p + 1]] + YB * LIN[data[p + 2]], dx = x + .5 - w / 2, dy = y + .5 - h / 2;
     const hot = Math.max(data[p], data[p + 1], data[p + 2]);
-    if (dx * dx + dy * dy <= r2){ if (hot >= DARK_CODE) inS += yl; } else { nOut++; if (hot >= DARK_CODE) outS += yl; if (hot >= SAT_CODE) satOut++; }
+    if (dx * dx + dy * dy <= r2){ V.yl[i] = -1; if (hot >= DARK_CODE) inS += yl; } else { V.yl[i] = yl; if (yl > mx) mx = yl; nOut++; if (hot >= DARK_CODE) outS += yl; if (hot >= SAT_CODE) satOut++; }
     const u = (x + .5) / w, v = (y + .5) / h;
     if (u > .15 && u < .85 && v > .15 && v < .85){ const c = Math.min(2, Math.floor((v - .15) / .2334)) * 3 + Math.min(2, Math.floor((u - .15) / .2334)); cell[c] += yl; cn[c]++; }
+    const f = Math.min(2, Math.floor(v * 3)) * 3 + Math.min(2, Math.floor(u * 3)); full[f] += yl; fn[f]++;
   }
   let lo = Infinity, hi = 0; for (let c = 0; c < 9; c++){ const m = cell[c] / Math.max(1, cn[c]); if (m < lo) lo = m; if (m > hi) hi = m; }
-  return { inSum: inS, outSum: outS, satOut: satOut / Math.max(1, nOut), flat: hi > 0.002 ? lo / hi : NaN };
+  let flo = Infinity, fhi = 0; for (let c = 0; c < 9; c++){ const m = full[c] / Math.max(1, fn[c]); if (m < flo) flo = m; if (m > fhi) fhi = m; }
+  let ox = 0, oy = 0, on = 0;                                    // 원 밖에서 가장 밝은 곳이 어느 쪽인지(원 반지름을 1로 한 자리)
+  if (mx > 0.02) for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (V.yl[i] >= mx * 0.5){ ox += x + .5 - w / 2; oy += y + .5 - h / 2; on++; }
+  return { inSum: inS, outSum: outS, satOut: satOut / Math.max(1, nOut), flat: hi > 0.002 ? lo / hi : NaN, flatAll: fhi > 0.002 ? flo / fhi : NaN, ox: on ? ox / on / rr : 0, oy: on ? oy / on / rr : 0 };
 }
 function analyze(src, vw, vh, now){
   const st = analyzeRoi(src, vw, vh);
@@ -1523,7 +1627,8 @@ function buildLadder(c){
 const E0 = () => ({ running: false, mode: 'man', unit: 'lx', phase: 'idle', ladder: [], idx: 0, g: 1, applying: false, settleUntil: 0, adjusting: false,
   verified: false, vt: { tries: 0, same: 0 }, v: null, verifyAfter: 0, inBand: 0, recent: [], st: null, value: NaN, raw: NaN, smooth: NaN,
   flags: {}, buf: [], lastT: 0, lastFrame: performance.now(), lastProc: 0, zero: 0, cap: null, lastDir: 0, lastSwitch: 0, calmUntil: 0, locked: false,
-  relWhy: '', wasAdj: false, act: null, lastCt: -1, ctAdv: false, tooBright: 0, satRun: 0, flickT: 0, shot: null, busy: false, muted: false });
+  relWhy: '', wasAdj: false, act: null, lastCt: -1, ctAdv: false, tooBright: 0, satRun: 0, flickT: 0, shot: null, busy: false, muted: false,
+  zeroing: false, auditT: 0, lost: 0, relock: 0, lin: null });
 const E = Object.assign(E0(), { token: 0, resume: false });
 let cam = null;
 const isPaper = () => E.mode === 'photo' || E.mode === 'pick' || (E.mode === 'man' && paperOn());
@@ -1542,13 +1647,13 @@ async function applyIdx(i){
     if (c !== cam) return;
     E.applying = false; fallbackRel('apply'); return;
   }
-  E.applying = false; E.inBand = 0; E.recent.length = 0;
+  E.applying = false; E.inBand = 0; E.recent.length = 0; E.auditT = performance.now();
   E.settleUntil = performance.now() + c.settleMs;
 }
 /* 노출 고정이 먹지 않는 기기 → 사진 방식이 되면 그쪽으로, 아니면 상대 밝기 */
 async function fallbackRel(why){
   E.phase = 'run'; E.relWhy = why; E.adjusting = false; E.applying = false;
-  E.smooth = NaN; E.buf.length = 0; E.zero = 0;
+  E.smooth = NaN; E.buf.length = 0; zeroOff();
   setMode(photoReady() ? 'photo' : 'auto');
   try { if (cam) await cam.setAuto(); } catch (e) {}
   onUnitChange(); if (E.mode === 'photo') askPaper();
@@ -1577,7 +1682,7 @@ function verifyStep(st){
   if (v.n < 3) return;
   const ratio = (v.acc / v.n) / v.M0, r = ratio / (E.g / v.g0);
   E.vt.tries++;
-  if (r > 0.6 && r < 1.65) E.verified = true;                 // 노출을 2배로 하니 값도 2배 → 노출 제어가 실제로 먹음
+  if (r > 0.6 && r < 1.65){ E.verified = true; E.lin = { r, k: E.g / v.g0 }; }   // 노출을 2배로 하니 값도 2배 → 노출 제어가 실제로 먹음. r이 1에서 멀면 카메라가 밝기를 휘어서 적는 것
   else if (Math.abs(ratio - 1) < 0.15) E.vt.same++;            // 값이 그대로 → 카메라가 설정을 무시(자동 노출)
   E.phase = 'run';
   if (E.verified !== true && E.vt.same >= 2){ fallbackRel('ignored'); return; }
@@ -1611,15 +1716,37 @@ function onStats(st, now){
   if (!clipped && E.verified !== true && E.vt.tries < 3 && E.inBand >= 3 && !E.cap && now >= E.verifyAfter){ if (startVerify(st, now)) return; }
   pushValue(kLux() * st.M / E.g, now, { clipped, dark: E.idx === last && st.peakLin < 0.02 });
 }
+/* 주변 빛 빼기.
+   종이 덮개·사진 방식은 전등 빛과 주변 빛이 같은 화소에 겹치므로 그대로 뺀다.
+   전등을 바로 볼 때는 다르다. 전등을 끄고 0을 잡을 때는 노출이 길어 배경이 밝게 찍히지만, 전등을 켜면 노출이 짧아져
+   배경 화소가 DARK_CODE 아래로 내려가 처음부터 셈에서 빠진다. 그래서 0을 잡을 때 코드별 밝기 합(H)과 노출(g0)을 함께 적어 두고,
+   지금 노출 g에서 여전히 DARK_CODE를 넘는 화소의 몫만 뺀다. */
+const Z = { on: false, lx: 0, kind: '', g0: 1, H: null, key: '', s: 0, part: 0 };
+const zKind = () => E.mode === 'man' ? (paperOn() ? 'paper' : 'lamp') : E.mode === 'auto' ? 'rel' : 'photo';
+const zKey = () => zKind() + '|' + (cam && cam.sim ? 'sim' : cam === RealCam ? (RealCam.devId || RealCam.facing || 'cam') : '');
+function zeroPart(){
+  if (!Z.on || S.tab === 'hunt') return 0;                      // 빛 사냥은 그곳의 빛을 모두 잰다
+  if (Z.kind !== 'lamp') return Z.lx;
+  const s = E.g / Z.g0; if (!(s > 0) || !Z.H) return 0;
+  if (Z.s !== s){ let a = 0; for (let c = DARK_CODE; c < 256; c++){ const v = LIN[c] * s; if (v >= DARK_LIN) a += Z.H[c] * (v > 1 ? 1 / v : 1); } Z.s = s; Z.part = a; }
+  return kLux() * Z.part / Z.g0;
+}
+function setZero(lx){
+  const kind = zKind();
+  Object.assign(Z, { on: lx > 0, lx, kind, g0: E.g, key: zKey(), s: 0, part: 0, H: null });
+  if (kind === 'lamp'){ const k = clamp(E.inBand, 1, HRING.length), H = new Float64Array(256); for (let j = 0; j < k; j++){ const b = HRING[(hringI - j + HRING.length * 2) % HRING.length]; for (let c = 0; c < 256; c++) H[c] += b[c] / k; } Z.H = H; }
+  E.zero = Z.on ? lx : 0;
+}
+function zeroOff(){ Z.on = false; E.zero = 0; }
 function pushValue(raw, now, fl){
-  const v = Math.max(0, raw - E.zero);
+  const v = Math.max(0, raw - zeroPart());
   E.flags = fl || {}; E.raw = raw; E.value = v;
   const dt = E.lastT ? now - E.lastT : 66; E.lastT = now;
   if (E.wasAdj || !Number.isFinite(E.smooth)) E.smooth = v;
   else E.smooth += (v - E.smooth) * (1 - Math.exp(-dt / 350));
   E.wasAdj = false;
-  E.buf.push({ t: now, v }); while (E.buf.length && now - E.buf[0].t > 2500) E.buf.shift();
-  if (E.cap && E.cap.phase === 'sample') E.cap.vals.push(v);
+  E.buf.push({ t: now, v, raw, g: E.g }); while (E.buf.length && now - E.buf[0].t > 2500) E.buf.shift();
+  if (E.cap && E.cap.phase === 'sample') E.cap.vals.push({ t: now, v, c: E.flags.clipped ? 1 : 0, o: PC.cur && PC.cur.o ? PC.cur.o : 0, b: PC.cur && PC.cur.block ? PC.cur.id : '' });
 }
 /* 흔들림을 두 가지로 나눈다. slow = 밝기가 한쪽으로 바뀌는 중(기기·전등이 움직임), fast = 이웃한 값끼리 들쭉날쭉(전등이 깜빡임) */
 function stability(now){
@@ -1646,11 +1773,23 @@ function frame(now){
   }
   let st; try { st = analyze(cam.el, sz[0], sz[1], now); } catch (e) { return; }
   E.st = st;
+  if (E.mode === 'man' && !cam.sim && !E.applying && now > E.settleUntil + 300 && now - E.auditT > 900){ E.auditT = now; auditExposure(); }
   const adjBefore = E.adjusting;
   onStats(st, now);
   if (adjBefore && E.adjusting) E.wasAdj = true;
   renderGauge();
   if (E.cap) stepCapture(now);
+}
+/* 노출을 건 뒤에도 카메라가 값을 늦게 바꾸거나 자동 노출로 되돌아가는 기기가 있다 → 실제 값을 다시 읽어 계산에 쓴다 */
+function auditExposure(){
+  const st = E.ladder[E.idx]; if (!st || !E.act || !cam.readBack) return;
+  let a; try { a = cam.readBack(st.u, st.iso); } catch (e) { return; }
+  if (a.mode && a.mode !== 'manual'){
+    if (++E.lost >= 2){ E.lost = 0; if (E.relock++ < 2) applyIdx(E.idx); else fallbackRel('ignored'); }
+    return;
+  }
+  E.lost = 0;
+  if (Math.abs(a.g / E.g - 1) > 0.02){ E.g = a.g; E.act = a; E.wasAdj = true; E.buf.length = 0; E.inBand = 0; }
 }
 function loop(token){
   if (!E.running || token !== E.token || !cam) return;
@@ -1864,12 +2003,19 @@ const RealCam = {
     if (this.caps.hasIso) adv.iso = iso;
     if (this.wbLock) adv.whiteBalanceMode = 'manual';
     await this.track.applyConstraints({ advanced: [adv] });
-    const s = this.track.getSettings ? this.track.getSettings() : {};
-    if (s.exposureMode && s.exposureMode !== 'manual') throw new Error('not-manual');
-    let au = u, ai = this.caps.hasIso ? iso : 100;
-    if (Number.isFinite(s.exposureTime) && s.exposureTime > u / 1.6 && s.exposureTime < u * 1.6) au = s.exposureTime;
-    if (this.caps.hasIso && Number.isFinite(s.iso) && s.iso > iso / 1.6 && s.iso < iso * 1.6) ai = s.iso;
-    return { u: au, iso: ai, g: au * 1e-4 * ai };
+    const a = this.readBack(u, iso);
+    if (a.mode && a.mode !== 'manual') throw new Error('not-manual');
+    return a;
+  },
+  /* 카메라가 실제로 건 노출. 요청한 값과 1.6배 넘게 다르면(단위가 다른 기기·엉뚱한 값) 믿지 않고 요청한 값을 쓴다.
+     ISO를 조절할 수 없는 기기라도 카메라가 ISO를 알려 주면 100으로 어림하지 않고 그 값을 쓴다. */
+  readBack(u, iso){
+    const s = this.track && this.track.getSettings ? this.track.getSettings() : {};
+    let au = u, ai = this.caps.hasIso ? iso : 100, rt = false, ri = false;
+    if (Number.isFinite(s.exposureTime) && s.exposureTime > u / 1.6 && s.exposureTime < u * 1.6){ au = s.exposureTime; rt = true; }
+    if (this.caps.hasIso){ if (Number.isFinite(s.iso) && s.iso > iso / 1.6 && s.iso < iso * 1.6){ ai = s.iso; ri = true; } }
+    else if (Number.isFinite(s.iso) && s.iso >= 25 && s.iso <= 12800){ ai = s.iso; ri = true; }
+    return { u: au, iso: ai, g: au * 1e-4 * ai, rt, ri, mode: s.exposureMode || '' };
   },
   async setAuto(){ try { await this.track.applyConstraints({ advanced: [{ exposureMode: 'continuous' }] }); } catch (e) {} },
   async lockOnly(){
@@ -1889,9 +2035,12 @@ const RealCam = {
 
 /* ───────── 카메라 (연습용 가상 전등) ───────── */
 const SimCam = {
-  sim: true, settleMs: 140, el: null, ctx: null, d: 20, hunt: 300, u: 83.3, iso: 100, auto: false, caps: null, label: '가상 전등', facing: 'sim',
+  sim: true, settleMs: 140, el: null, ctx: null, d: 20, hunt: 300, u: 83.3, iso: 100, auto: false, on: true, caps: null, label: '가상 전등', facing: 'sim',
   async start(){
-    if (!this.el){ const c = document.createElement('canvas'); c.width = 480; c.height = 640; c.className = 'feed'; this.el = c; this.ctx = c.getContext('2d'); }
+    if (!this.el){
+      const c = document.createElement('canvas'); c.width = 480; c.height = 640; this.el = c; this.ctx = c.getContext('2d');           // 밝기를 재는 그림: 노출에 따라 어둡게 찍혀서 화면에는 내놓지 않는다
+      const v = document.createElement('canvas'); v.width = 480; v.height = 640; v.className = 'feed'; this.view = v; this.vctx = v.getContext('2d');   // 보여 주는 그림
+    }
     this.caps = this.auto ? { hasManual: false, lockable: false } : { hasManual: true, lockable: true, expMin: 0.5, expMax: 1000, expStep: 0, hasIso: true, isoMin: 50, isoMax: 3200, wb: false };
     this.render(performance.now());
     return this.caps;
@@ -1899,7 +2048,32 @@ const SimCam = {
   async setExposure(u, iso){ await sleep(40); this.u = u; this.iso = iso; return { u, iso, g: u * 1e-4 * iso }; },
   async setAuto(){}, async lockOnly(){ return false; },
   size(){ return [480, 640]; }, stop(){},
+  /* 눈에 보이는 전등 그림. 크기와 자리는 재는 그림과 똑같고, 밝기만 눈으로 볼 때처럼 그린다. */
+  drawView(){
+    const v = this.vctx; if (!v) return;
+    const W = 480, H = 640, d = this.d / 100, r = FOV_K * 480 * 0.03 / d, cx = W / 2, cy = H / 2;
+    const key = [paperOn() && !this.auto ? 'p' + (S.tab === 'hunt' ? Math.round(this.hunt) : '') : 'l', this.on ? 1 : 0, r.toFixed(1)].join('|');
+    if (key === this.vkey) return; this.vkey = key;
+    if (paperOn() && !this.auto){                                // 흰 종이를 붙인 화면: 밝은 곳일수록 환하다
+      const lx = S.tab === 'hunt' ? this.hunt : (this.on ? 22000 * 0.88 * Math.PI * 0.0009 / (d * d) : 0) + 2, t = clamp(0.16 + 0.84 * Math.log10(Math.max(lx, 1)) / 4, 0.16, 1);
+      v.fillStyle = 'rgb(' + Math.round(255 * t) + ',' + Math.round(246 * t) + ',' + Math.round(226 * t) + ')'; v.fillRect(0, 0, W, H); return;
+    }
+    v.fillStyle = '#0A0D15'; v.fillRect(0, 0, W, H);
+    let g;
+    if (this.on){
+      g = v.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 3.4);
+      g.addColorStop(0, 'rgba(255,200,110,.62)'); g.addColorStop(0.45, 'rgba(255,176,64,.2)'); g.addColorStop(1, 'rgba(255,176,64,0)');
+      v.fillStyle = g; v.beginPath(); v.arc(cx, cy, r * 3.4, 0, Math.PI * 2); v.fill();
+    }
+    v.fillStyle = '#7B8394'; v.fillRect(cx - r * 0.34, cy + r * 0.86, r * 0.68, r * 0.9);
+    v.fillStyle = '#4A5162'; v.fillRect(cx - r * 0.75, cy + r * 1.7, r * 1.5, r * 0.32);
+    g = v.createRadialGradient(cx - r * 0.25, cy - r * 0.28, 0, cx, cy, r);
+    if (this.on){ g.addColorStop(0, '#FFFEF6'); g.addColorStop(0.6, '#FFE9A8'); g.addColorStop(1, '#FFC860'); }
+    else { g.addColorStop(0, '#565D6D'); g.addColorStop(1, '#353B49'); }
+    v.fillStyle = g; v.beginPath(); v.arc(cx, cy, r, 0, Math.PI * 2); v.fill();
+  },
   render(now){
+    this.drawView();
     const ctx = this.ctx, W = 480, H = 640, f = FOV_K * 480, R = 0.03, Lb = 22000, Lbg = 0.5;
     const d = this.d / 100, r = f * R / d, cx = W / 2, cy = H / 2;
     let k = this.u * 1e-4 * this.iso / C_EXPO;                  // 휘도(cd/m^2) → 화소 밝기(선형)
@@ -1909,15 +2083,19 @@ const SimCam = {
     const col = (L, t) => 'rgb(' + enc(L * k * t[0]) + ',' + enc(L * k * t[1]) + ',' + enc(L * k * t[2]) + ')';
     const warm = [1, 0.94, 0.8], cool = [0.8, 0.9, 1.1];
     if (paperOn() && !this.auto){                               // 종이 덮개: 화면 전체가 고르게 밝음
-      const lx = S.tab === 'hunt' ? this.hunt : Lb * 0.88 * Math.PI * R * R / (d * d) + 2;
+      const lx = S.tab === 'hunt' ? this.hunt : (this.on ? Lb * 0.88 * Math.PI * R * R / (d * d) : 0) + 2;
       ctx.fillStyle = col(lx / PAPER_K * fl, warm); ctx.fillRect(0, 0, W, H); return;
     }
     ctx.fillStyle = col(Lbg, cool); ctx.fillRect(0, 0, W, H);
-    let g = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 2.6);
-    g.addColorStop(0, col(Lb * 0.03 * fl, warm)); g.addColorStop(1, col(Lbg, cool));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.6, 0, Math.PI * 2); ctx.fill();
+    let g;
+    if (this.on){
+      g = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 2.6);
+      g.addColorStop(0, col(Lb * 0.03 * fl, warm)); g.addColorStop(1, col(Lbg, cool));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.6, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = col(60, [1, 1, 1]); ctx.fillRect(cx - r * 0.34, cy + r * 0.86, r * 0.68, r * 0.9);
     ctx.fillStyle = col(25, [1, 1, 1]); ctx.fillRect(cx - r * 0.75, cy + r * 1.7, r * 1.5, r * 0.32);
+    if (!this.on){ ctx.fillStyle = col(6, [1, 1, 1]); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); return; }   // 꺼진 전등: 교실 빛만 남는다
     g = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.2, 0, cx, cy, r);
     g.addColorStop(0, col(Lb * fl, warm)); g.addColorStop(1, col(Lb * 0.82 * fl, warm));
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
@@ -1932,17 +2110,21 @@ function onTrackEnded(){ if (cam === RealCam){ E.running = false; if (E.cap) abo
 async function stopEngine(){
   E.running = false; E.token++;
   if (E.cap) abortCapture();
-  if (cam){ try { cam.stop(); } catch (e) {} if (cam.sim && cam.el && cam.el.parentNode) cam.el.parentNode.removeChild(cam.el); }
+  if (cam){ try { cam.stop(); } catch (e) {} if (cam.sim) for (const n of [cam.el, cam.view]) if (n && n.parentNode) n.parentNode.removeChild(n); }
   cam = null;
 }
+let startSeq = 0;
 async function startEngine(c, req){
-  await stopEngine();
+  const my = ++startSeq, keep = !!(cam && cam.sim) && !c.sim;
+  if (!keep) await stopEngine();
   const caps = await c.start(req);
+  if (my !== startSeq){ if (cam !== c) try { c.stop(); } catch (e) {} throw Object.assign(new Error('cancelled'), { name: 'Cancelled' }); }
+  if (keep){ await stopEngine(); useSource('real'); }
   cam = c;
   Object.assign(E, E0(), { running: true, phase: 'run' }); setMode('auto');
   const token = ++E.token;
   const video = $('#video'), finder = $('#finder');
-  if (c.sim){ video.hidden = true; finder.insertBefore(c.el, finder.firstChild); }
+  if (c.sim){ video.hidden = true; c.vkey = ''; finder.insertBefore(c.view, finder.firstChild); }
   else { video.hidden = false; video.classList.toggle('mirror', c.facing === 'user'); }
   if (caps.hasManual){
     const L = buildLadder(caps);
@@ -1959,7 +2141,12 @@ async function startEngine(c, req){
     else if (!c.sim && S.pick) setMode('pick');
     else { E.relWhy = caps.lockable ? 'lockonly' : 'auto'; E.locked = caps.lockable ? await c.lockOnly() : false; }
   }
+  PC.flatNo = false; PC.paperSure = false; PC.cur = null;
   hideFinderMsg(); showInstrument(); onUnitChange(); loop(token); wake();
+  if (Z.on){                                                     // 다른 앱에 다녀와 카메라를 다시 켰을 때: 같은 카메라·같은 방법이면 그대로 잇고 알린다
+    if (Z.key === zKey()){ E.zero = Z.lx; toast('주변 빛 빼기를 그대로 이어 써요. 교실 밝기가 달라졌으면 다시 눌러요.'); }
+    else { zeroOff(); toast('재는 방법이 바뀌어 주변 빛 빼기를 풀었어요. 필요하면 다시 눌러요.'); }
+  }
   if (E.mode === 'photo') askPaper();
 }
 function errKind(e){
@@ -1975,7 +2162,7 @@ const ERR = {
   busy: ['카메라를 켜지 못했어요', '다른 앱이 카메라를 쓰고 있을 수 있어요. 그 앱을 닫고 다시 눌러 주세요.'],
   unknown: ['카메라를 켜지 못했어요', '잠시 뒤 다시 눌러 주세요. 계속 안 되면 새로 고침해요.']
 };
-function errHtml(kind){
+function errHtml(kind, inside){
   let t, body;
   if (kind === 'denied'){
     t = '카메라 사용이 막혀 있어요';
@@ -1986,7 +2173,8 @@ function errHtml(kind){
     body = '아래 순서로 허용해 주세요.<ol>' + steps.map(s => '<li>' + s + '</li>').join('') + '</ol>'
       + (isAndroid || (isIOS && BR.id === 'safari') ? '<br>그래도 안 되면 기기의 「설정」 앱에서 ' + app + '의 카메라 권한이 켜져 있는지 봐요.' : '');
   } else { t = ERR[kind][0]; body = ERR[kind][1]; }
-  if (inApp) body = '앱 안에서 열린 화면이라 카메라를 쓸 수 없는 것 같아요. 위의 단추로 다른 브라우저에서 열어 주세요.';
+  if (inside) body = body.replace('「카메라 켜고 시작하기」를 다시 눌러요.', '아래 「다시 켜기」를 눌러요.').replace('새로 고침한 뒤 다시 시작해요.', '새로 고침한 뒤 다시 켜요.').replace(/ (카메라 없이 살펴보려면|살펴보기만 하려면).*$/, '');
+  if (inApp) body = '앱 안에서 열린 화면이라 카메라를 쓸 수 없는 것 같아요. ' + (inside ? '' : '위의 단추로 ') + '다른 브라우저에서 열어 주세요.';
   return '<span class="t">' + t + '</span>' + body;
 }
 let starting = false;
@@ -1994,16 +2182,39 @@ async function startReal(req){
   if (starting) return false;
 
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ startFailed('insecure'); return false; }
-  starting = true; const b = $('#btnStart'); b.disabled = true; useSource('real');
+  const fromSim = !!(cam && cam.sim);
+  starting = true; const b = $('#btnStart'); b.disabled = true; if (!fromSim) useSource('real');
   try { await startEngine(RealCam, req || { facing: S.facing, deviceId: S.camId || '' }); }
-  catch (e){ starting = false; b.disabled = false; startFailed(errKind(e)); return false; }
+  catch (e){
+    starting = false; b.disabled = false;
+    if (e && e.name === 'Cancelled'){ if (srcAgain){ srcAgain = false; return startReal(req); } return false; }
+    startFailed(errKind(e)); return false;
+  }
   if (RealCam.known){ S.facing = RealCam.facing; S.camId = ''; } else S.camId = RealCam.devId || '';
   save(); showInstrument();
   starting = false; b.disabled = false; return true;
 }
 function startFailed(kind){
+  if (cam && cam.sim){ if (!checking) camFail(kind); return; }       // 연습하다가 바꾸려던 때: 연습은 그대로 두고 까닭과 푸는 법을 알린다
   if (!$('#inst').hidden){ showFinderMsg(kind === 'denied' ? '카메라 사용이 막혀 있어요.' : '카메라를 켜지 못했어요.'); toast(kind === 'denied' ? '카메라 권한을 허용한 뒤 다시 켜 주세요.' : ERR[kind === 'denied' ? 'unknown' : kind][1]); return; }
   const box = $('#startErr'); box.innerHTML = errHtml(kind); box.hidden = false; if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+}
+/* 실제 ↔ 연습 전환. 기록은 모드마다 따로 남는다 */
+let srcAgain = false;
+function camFail(kind){ $('#cmBody').innerHTML = errHtml(kind, true); openSheet('sheetCam'); }
+async function switchSrc(to){
+  const sim = !!(cam && cam.sim), b = $('#srcReal');
+  if (to === 'sim'){
+    if (sim){ if (starting){ srcAgain = false; startSeq++; b.removeAttribute('aria-busy'); hideToast(); } return; }      // 카메라를 기다리다 그만둠
+    if (switching) return;
+    srcAgain = false; await startSim(); toast('연습 모드예요. 가상 전등으로 재요.'); return;
+  }
+  if (cam === RealCam && E.running) return;
+  if (starting){ srcAgain = true; b.setAttribute('aria-busy', 'true'); return; }
+  const z = Z.on; b.setAttribute('aria-busy', 'true');
+  if (sim) toast('카메라를 켜는 중이에요. 물어보면 「허용」을 눌러요.');
+  const ok = await startReal(); if (!starting) b.removeAttribute('aria-busy');
+  if (ok){ if (!z) toast('실제 카메라로 재요. 연습 기록은 따로 남아 있어요.'); } else if (!starting && $('#toastAct').hidden) hideToast();
 }
 async function startSim(){
   useSource('sim');
@@ -2015,7 +2226,7 @@ function showInstrument(){
   $('#tagSim').hidden = !(cam && cam.sim);
   $('#btnSwap').hidden = !!(cam && cam.sim) || (cam === RealCam && RealCam.count === 1);
   $('#camChip').textContent = camName();
-  $('#btnSwitchSrc').textContent = cam && cam.sim ? '카메라로 바꾸기' : '연습 모드(가상 전등)로 바꾸기';
+  $('#btnSwitchSrc').textContent = cam && cam.sim ? '실제 카메라로 바꾸기' : '연습 모드(가상 전등)로 바꾸기'; renderSrc();
   const shown = (cam === RealCam && RealCam.known) ? RealCam.facing : S.facing;
   $$('#segFacing button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.facing === shown)));
   renderLens(); renderRail(); renderDock(); renderCoach(); updateTodo(); tellOld();
@@ -2059,13 +2270,15 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 /* ───────── 표시 형식 ───────── */
-function sig3(v){ if (!(v > 0)) return 0; if (v < 10) return Math.round(v * 10) / 10; if (v < 1000) return Math.round(v); const p = Math.pow(10, Math.floor(Math.log10(v)) - 2); return Math.round(v / p) * p; }
+/* 유효 숫자 세 자리: 1,350 · 84.4 · 2.83 */
+function sig3(v){ if (!(v > 0)) return 0; const p = Math.pow(10, Math.floor(Math.log10(v)) - 2); return +(Math.round(v / p) * p).toPrecision(3); }
 function fmtVal(v, unit){
   if (!Number.isFinite(v)) return '—';
   if (unit === 'rel') return v.toFixed(1);
-  if (v < 10) return (Math.round(v * 10) / 10).toFixed(1);
   if (v >= 100000) return (v / 10000).toFixed(1) + '만';
-  return Math.round(sig3(v)).toLocaleString('ko-KR');
+  if (v >= 99.95) return Math.round(sig3(v)).toLocaleString('ko-KR');
+  if (v >= 9.995) return v.toFixed(1);
+  return v < 0.005 ? '0' : v.toFixed(2);
 }
 function fmtD(d){ return Number.isInteger(d) ? String(d) : d.toFixed(1); }
 function fmtAxis(v){ if (v >= 10000) return (v / 10000) + '만'; if (v >= 1000) return v.toLocaleString('ko-KR'); return String(+v.toFixed(2)); }
@@ -2089,13 +2302,50 @@ function renderGauge(){
   $('#gauge').style.setProperty('--p', (p * 100).toFixed(1) + '%');
   $('#head').style.setProperty('--glow', p.toFixed(2));
 }
+/* ───────── 재기 전 점검: 지금 가장 먼저 고칠 것 하나만 고른다 ─────────
+   block = 고치기 전에는 재지 않는다 · o = 재더라도 기록에 표시를 남긴다(1 원에 걸림, 2 원보다 큼) · dir = 화면에 그릴 화살표 */
+const PC = { flatNo: false, paperSure: false, cur: null };
+const DIRS = ['오른쪽', '오른쪽 아래', '아래', '왼쪽 아래', '왼쪽', '왼쪽 위', '위', '오른쪽 위'];
+function dirOf(dx, dy){ if (cam === RealCam && RealCam.facing === 'user') dx = -dx; const a = Math.atan2(dy, dx); return { a, name: DIRS[(Math.round(a / (Math.PI / 4)) + 8) % 8] }; }
+function precheck(){
+  const st = E.st; if (!E.running || !cam || !st || E.mode !== 'man' || E.adjusting || E.phase !== 'run' || E.zeroing || !Number.isFinite(E.smooth) || st.edge == null) return null;
+  if (cam.sim) return E.flags.clipped ? { id: 'clip', cls: 'warn', t: '빛이 아주 밝아요. 조금 더 멀리서 재요.' } : null;
+  if (paperOn()){
+    if (st.flat < 0.3 && !PC.paperSure) return { id: 'nopaper', cls: 'warn', t: '흰 종이가 안 보여요. 뗐다면 덮개를 꺼요.', act: '덮개 끄기', block: true };
+    return E.flags.clipped ? { id: 'clip', cls: 'warn', t: '빛이 아주 밝아요. 조금 더 멀리서 재요.' } : null;
+  }
+  const out = st.satOut > 0.002 && st.outSum > 2 * st.inSum;      // 원 밖에 넘칠 만큼 밝은 것이 있다 = 전등이 원 밖에 있다(종이를 붙인 화면에서는 생기지 않는다)
+  if (!out && S.tab !== 'free' && !PC.flatNo && st.edge > 0.9 && st.flat > 0.75 && st.flatAll > 0.45) return { id: 'paper?', cls: 'warn', t: '화면이 온통 밝아요. 흰 종이를 붙였나요?', act: '붙였어요', block: true };
+  if (E.flags.clipped) return { id: 'clip', cls: 'warn', t: '빛이 아주 밝아요. 렌즈에 흰 종이를 붙여요.' };
+  if (out){ const d = dirOf(st.ox, st.oy); return { id: 'out', cls: 'warn', t: '밝은 빛이 원 밖 ' + d.name + '에 있어요. 원 안으로 옮겨요.', dir: d, far: true }; }
+  if (st.edge >= 0.5) return { id: 'big', cls: 'warn', t: '전등이 원보다 커요. 더 멀리서 재요.', o: 2 };
+  if (st.edge >= 0.03){ const d = dirOf(st.cx, st.cy); return { id: 'edge', cls: 'warn', t: '전등이 원의 ' + d.name + '에 걸렸어요. 가운데로 옮겨요.', dir: d, o: 1 }; }
+  if (st.lit > 0 && Math.hypot(st.cx, st.cy) > 0.45){ const d = dirOf(st.cx, st.cy); return { id: 'aim', cls: 'ok', t: '전등이 ' + d.name + '에 치우쳐 있어요. 가운데로 맞춰요.', dir: d }; }
+  return null;
+}
+function showAim(pc){
+  const el = $('#aim'), d = pc && pc.dir;
+  if (!d){ if (!el.hasAttribute('hidden')) el.setAttribute('hidden', ''); return; }      // SVG에는 hidden 속성값이 없어 속성으로 다룬다
+  const key = Math.round(d.a * 180 / Math.PI / 5) * 5 + (pc.far ? 'f' : '') + pc.cls;
+  if (el.dataset.k !== key){ el.dataset.k = key; $('#aimG').setAttribute('transform', 'rotate(' + parseInt(key, 10) + ')' + (pc.far ? ' translate(7 0)' : '')); el.classList.toggle('soft', pc.cls !== 'warn'); }
+  el.removeAttribute('hidden');
+}
+function showAct(pc){
+  const b = $('#roAct');
+  if (pc && pc.act && !E.cap){ b.dataset.id = pc.id; if (b.textContent !== pc.act) b.textContent = pc.act; b.hidden = false; } else if (!b.hidden) b.hidden = true;
+}
+function setDiff(on, say){
+  S.diff = !!on; save(); zeroOff(); E.smooth = NaN; E.buf.length = 0; E.tooBright = 0; PC.flatNo = false; PC.paperSure = false; PC.cur = null;
+  onUnitChange(); renderDiag(); if (say) toast(say);
+}
+const qName = cv => cv <= 0.03 ? '값이 고름' : cv <= 0.08 ? '조금 흔들림' : '많이 흔들림, 다시 재요';
 function renderReadout(now){
   const running = E.running, hold = S.tab === 'free' && F.hold, ph = isPh();
   const v = hold ? F.holdV : E.smooth, has = (running || hold) && Number.isFinite(v);
   setDigits(has ? fmtVal(v, E.unit) : '—');
-  const tt = ph ? '마지막에 잰 밝기' : '지금 밝기'; if ($('#roTitle').textContent !== tt) $('#roTitle').textContent = tt;
+  const tt = ph ? '마지막에 잰 밝기' : '지금 밝기'; if ($('#roTitle').textContent !== tt){ $('#roTitle').textContent = tt; $('#head').classList.toggle('ph', ph); }
   renderGauge();
-  const st = E.st, stale = running && now - E.lastFrame > 2500;
+  const st = E.st, stale = running && now - E.lastFrame > 2500; let pc = null;
   if (!stale && staleShown){ staleShown = false; hideFinderMsg(); }
   if (!running) setStatus('', '카메라가 꺼져 있어요.');
   else if (E.muted && now - E.lastFrame > 900 && !E.busy) setStatus('warn', '카메라가 잠시 멈췄어요. 다른 앱이 쓰고 있는지 봐요.');
@@ -2107,28 +2357,39 @@ function renderReadout(now){
     else if (st && st.flat < 0.4) setStatus('warn', '흰 종이가 렌즈를 다 덮었는지 봐요.');
     else setStatus(has ? 'ok' : '', has ? '종이를 붙인 채로 계속 재요.' : '「' + (S.tab === 'free' ? '지금 재기' : '측정') + '」을 누르면 사진을 찍어 재요.');
   }
+  else if (E.zeroing) setStatus('busy', '가상 전등을 끄고 교실 빛을 재는 중…');
   else if (E.unit === 'lx' && (E.adjusting || E.phase === 'init' || E.phase === 'verify')) setStatus('busy', '밝기에 맞춰 조절하는 중…');
   else if (!Number.isFinite(E.smooth)) setStatus('busy', '카메라를 준비하는 중…');
-  else if (E.mode === 'man' && E.flags.clipped) setStatus('warn', paperOn() ? '빛이 아주 밝아요. 조금 더 멀리서 재요.' : '빛이 아주 밝아요. 렌즈에 흰 종이를 붙여요.');
-  else if (E.flags.dark) setStatus('', '빛이 거의 들어오지 않아요.');
-  else if (E.mode === 'man' && paperOn() && !cam.sim && st && st.flat < 0.3) setStatus('warn', '흰 종이가 안 보여요. 붙이거나 설정에서 덮개를 꺼요.');
-  else if (E.mode === 'man' && !paperOn() && st && st.satOut > 0.002 && st.outSum > 2 * st.inSum) setStatus('warn', '밝은 빛이 원 밖에 있어요. 원 안으로 맞춰 주세요.');
   else {
-    const q = stability(now);
-    const fl = q && q.cv > 0.06 && q.slow <= 0.05; E.flickT = fl ? E.flickT || now : 0;                // 깜빡임은 1.2초 넘게 이어질 때만
-    if (q && q.cv > 0.06 && !(fl && now - E.flickT > 1200)) setStatus('warn', '밝기가 바뀌고 있어요. 기기를 고정해 주세요.');
-    else if (fl) setStatus('ok', '전등이 깜빡여요. 평균을 내서 재요.');
-    else setStatus('ok', E.unit === 'lx' ? '값이 안정적이에요.' : '상대 밝기를 재고 있어요.');
+    pc = precheck();
+    if (pc && pc.cls === 'warn') setStatus('warn', pc.t);
+    else if (E.flags.dark) setStatus('', '빛이 거의 들어오지 않아요.');
+    else {
+      const q = stability(now);
+      const fl = q && q.cv > 0.06 && q.slow <= 0.05; E.flickT = fl ? E.flickT || now : 0;              // 깜빡임은 1.2초 넘게 이어질 때만
+      if (q && q.cv > 0.06 && !(fl && now - E.flickT > 1200)) setStatus('warn', '밝기가 바뀌고 있어요. 기기를 고정해요.');
+      else if (fl) setStatus('ok', '전등이 깜빡여요. 평균을 내서 재요.');
+      else if (pc) setStatus('ok', pc.t);
+      else setStatus('ok', E.unit === 'lx' ? '값이 고르게 나와요.' : '상대 밝기를 재고 있어요.');
+    }
   }
-  const zc = $('#zeroChip');
-  if (E.zero > 0){ zc.hidden = false; zc.textContent = '주변 빛 −' + fmtVal(E.zero, E.unit) + (E.unit === 'lx' ? ' lx' : '') + ' · 해제'; } else zc.hidden = true;
+  PC.cur = pc; showAim(pc); showAct(pc);
+  const zc = $('#zeroChip'), zt = E.zero > 0 && S.tab !== 'hunt' ? '주변 빛 빼는 중 · 해제' : '';
+  if (zt){ zc.hidden = false; if (zc.textContent !== zt) zc.textContent = zt; } else if (!zc.hidden) zc.hidden = true;
+}
+/* 실제 | 연습 단추: 고른 쪽 옆에 지금 재는 방식을 적는다 */
+function renderSrc(){
+  const sim = S.src === 'sim', lx = E.unit === 'lx', on = !!cam && E.running;
+  const k = !on ? '' : !lx ? '· 상대' : E.mode === 'photo' ? '· 사진' : E.mode === 'pick' ? '· 고른 사진' : isPaper() ? '· 종이' : '· lx';
+  $('#segSrc').classList.toggle('rel', on && !lx);
+  $('#srcReal').setAttribute('aria-pressed', String(!sim)); $('#srcSim').setAttribute('aria-pressed', String(sim));
+  $('#srcRealK').textContent = sim ? '' : k; $('#srcSimK').textContent = sim ? k : '';
 }
 function onUnitChange(){
   const lx = E.unit === 'lx', sim = !!(cam && cam.sim);
   $('#roUnit').textContent = lx ? 'lx' : '/ 100'; lastDigits = ''; $('#head').classList.toggle('rel', !lx);
-  const chip = $('#modeChip'); chip.className = 'chip' + (sim ? ' sim' : lx ? '' : ' rel');
   const paper = lx && isPaper();
-  $('#modeChipT').textContent = sim ? (lx ? (paper ? '연습 · 종이' : '연습 · lx') : '연습 · 상대') : E.mode === 'photo' ? 'lx · 사진' : E.mode === 'pick' ? 'lx · 고른 사진' : (lx ? (paper ? 'lx · 종이 덮개' : 'lx 모드') : '상대 밝기');
+  renderSrc();
   $('#finder').classList.toggle('diff', paper);
   $('#btnDiff').setAttribute('aria-checked', String(!!S.diff));
   const ticks = lx ? [['0.1', 0], ['1', 16.67], ['10', 33.33], ['100', 50], ['1천', 66.67], ['1만', 83.33], ['10만', 100]] : [['0', 0], ['25', 25], ['50', 50], ['75', 75], ['100', 100]];
@@ -2150,21 +2411,23 @@ function normRows(){
   S.rows = Array.from(map.values()).filter(r => r.v != null || plan.includes(r.d) || r.d === S.sel).sort((a, b) => a.d - b.d);
 }
 function ratioText(r){
+  if (!Number.isFinite(r) || r < 0) return '—';
+  if (r < 0.001) return '거의 0배';                               // 0으로 나누어 「1/Infinity배」가 되지 않게
   if (r > 0.995 && r < 1.005) return '1배';
   if (r < 1){ const inv = 1 / r; return '약 1/' + (inv >= 10 ? inv.toFixed(0) : inv.toFixed(1).replace(/\.0$/, '')) + '배'; }
   return '약 ' + r.toFixed(r >= 10 ? 0 : 2) + '배';
 }
 function renderTable(){
   normRows();
-  const u = E.unit, base = S.rows.find(r => r.v != null && r.u === u), d0 = (base || S.rows[0]).d, T = targets();
+  const u = E.unit, base = baseRow(), d0 = (base || S.rows[0]).d, T = targets();
   $('#thVal').textContent = u === 'lx' ? '밝기(lx)' : '상대 밝기';
   const keep = document.activeElement && document.activeElement.classList.contains('row') ? document.activeElement.dataset.d : null;
   $('#rows').innerHTML = S.rows.map(r => {
     const mult = r.d / d0, has = r.v != null, same = has && r.u === u;
     const tag = Math.abs(mult - 1) < 0.005 ? '기준' : mult > 1 ? (Math.abs(mult - Math.round(mult)) < 0.02 ? Math.round(mult) : mult.toFixed(1)) + '배' : '';
     const gs = !has && T.find(x => x.d === r.d && x.g);
-    const val = has ? fmtVal(r.v, r.u) + (same ? '' : '<span class="u">' + (r.u === 'lx' ? 'lx' : '상대') + '</span>') + (r.c ? '<span class="u">넘침</span>' : '') : gs ? '<span class="gs">예상 ' + guessName(gs.k, gs.g) + '</span>' : '—';
-    const ratio = same && base && base.v > 0 ? (r === base ? '기준 (1배)' : ratioText(r.v / base.v)) : '—';
+    const val = has ? fmtVal(r.v, r.u) + (same ? '' : '<span class="u">' + (r.u === 'lx' ? 'lx' : '상대') + '</span>') + (r.c ? '<span class="u bad">넘침</span>' : r.o ? '<span class="u bad">원 밖</span>' : r.cv > 0.03 ? '<span class="u">±' + Math.round(r.cv * 100) + '%</span>' : '') : gs ? '<span class="gs">예상 ' + guessName(gs.k, gs.g) + '</span>' : '—';
+    const ratio = same && base && base.v > 0 ? (r === base ? '기준 (1배)' : r.c || r.o ? '—' : ratioText(r.v / base.v)) : '—';      // 넘침·원 밖은 작게 나온 값이라 비를 적지 않는다
     return '<div class="tr row' + (r.d === S.sel ? ' sel' : '') + (has && !same ? ' other' : '') + '" role="row" tabindex="0" data-d="' + r.d + '"' + (r.d === S.sel ? ' aria-current="true"' : '') + '>'
       + '<span class="c-d" role="cell"><span class="num">' + fmtD(r.d) + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</span>'
       + '<span class="c-v num' + (has ? '' : ' empty') + '" role="cell">' + val + '</span>'
@@ -2174,17 +2437,23 @@ function renderTable(){
   if (keep != null){ const el = $('#rows .row[data-d="' + keep + '"]'); if (el) el.focus({ preventScroll: true }); }
   const got = S.rows.filter(r => r.v != null && r.u === u), mix = new Set(got.map(r => r.s || '')).size > 1;
   $('#tblFoot').textContent = got.some(r => r.c) ? '「넘침」은 전등이 너무 밝아 실제보다 작게 나온 값이에요. 렌즈에 흰 종이를 붙이고 다시 재요.'
+    : got.some(r => r.o) ? '「원 밖」은 전등 빛이 원 밖으로 나가 작게 나온 값이에요. 더 멀리서, 가운데에 맞춰 다시 재요.'
+    : got.some(r => r.cv > 0.08) ? '±가 큰 값은 재는 동안 많이 흔들린 값이에요. 기기를 고정하고 다시 재요.'
     : mix ? '재는 방법이 다른 값이 섞여 있어요. 처음부터 같은 방법으로 재면 더 정확해요.' : '줄을 누르면 그 거리를 다시 잴 수 있어요.';
 }
 const sig = () => (cam && cam.sim ? 'sim' : E.mode === 'man' ? (paperOn() ? 'paper' : 'lamp') : E.mode === 'auto' ? 'rel' : 'photo') + (cam === RealCam && RealCam.facing === 'user' ? '-f' : '');
 function renderSeries(){
   renderTable(); drawChart();
   const any = S.rows.some(r => r.v != null);
-  $('#btnCopy').disabled = !any; $('#btnImage').disabled = !any; $('#btnClearAll').disabled = !any;
-  $('#btnFit').setAttribute('aria-pressed', String(!!S.fit)); $('#lgFit').hidden = !S.fit;
+  $('#btnCopy').disabled = !any; $('#btnImage').disabled = $('#btnPdf').disabled = !any; $('#btnClearAll').disabled = !any;
+  const rv = revealOk(), law = rv && S.gk === 'k', bad = S.rows.some(r => r.v != null && r.u === E.unit && (r.c || r.o));
+  $('#btnFit').setAttribute('aria-pressed', String(!!S.fit && rv)); $('#btnFit').hidden = law; $('#lgFit').hidden = !(S.fit && rv) || law;
+  $('#gkE').setAttribute('aria-pressed', String(!law)); $('#gkK').setAttribute('aria-pressed', String(law));
+  $('#lgBand').hidden = !law; $('#lgBad').hidden = !bad;
+  { const n = $('#gNote'), t = law ? lawNote(lawData().pts) : ''; n.hidden = !t; if (n.textContent !== t) n.textContent = t; }
   $('#duo').dataset.view = S.view;
   $('#viewTable').setAttribute('aria-pressed', String(S.view === 'table')); $('#viewGraph').setAttribute('aria-pressed', String(S.view === 'graph'));
-  renderRail(); updateTodo(); renderCoach(); $('#lgGs').hidden = !targets().some(x => x.g);
+  renderRail(); updateTodo(); renderCoach(); $('#lgGs').hidden = law || !targets().some(x => x.g);
 }
 function setView(v){ S.view = v; save(); renderSeries(); }
 const nMeasured = () => S.rows.filter(r => r.v != null).length;
@@ -2226,12 +2495,51 @@ function tellOld(){
 }
 
 /* ───────── 줄자 (거리 고르기) ───────── */
-const R = { max: 100, d: 20, drag: false, off: 0, s: null };
+const R = { max: 100, d: 20, drag: false, off: 0, s: null, w: 0, hc: 64 };
+/* 답(4칸·9칸, 예상 곡선, 법칙 확인)은 예상을 고르거나 건너뛴 뒤에만 보여 준다 */
+function revealOk(){
+  if (S.tab !== 'series') return false;
+  const b = baseRow(); if (!b) return false;
+  if (E.unit !== 'lx' || S.guess.skip) return true;
+  return !targets().some(x => x.v == null && !x.g);
+}
+const cellsText = n => Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : '약 ' + (n < 10 ? n.toFixed(1) : Math.round(n));
+/* 전등에서 나온 빛은 같은 각도로 퍼진다. 거리가 2배면 빛이 닿는 면의 가로·세로가 2배씩 → 넓이 4배.
+   오른쪽 네모는 기기 자리에서 빛이 닿는 면을 정면에서 본 것이고, 한 칸은 기준 거리에서의 넓이다. */
+function drawStage(d){
+  const sv = $('#spread'), w = R.w, hc = R.hc; if (!(w > 0)) return;
+  const free = S.tab === 'free', f = clamp(d / R.max, 0, 1), x = f * w, cy = hc / 2, hh = cy * f, s = hh * 2, px = x - s, py = cy - hh;
+  const b = baseRow(), d0 = b ? b.d : S.plan.start, n = (d / d0) * (d / d0), ok = !free && revealOk(), c = hc * d0 / R.max, q = v => v.toFixed(1);
+  let h = '<path class="sp-far" d="M0 ' + q(cy) + 'L' + q(w) + ' 0M0 ' + q(cy) + 'L' + q(w) + ' ' + q(hc) + '"/>'
+    + '<path class="sp-cone" d="M0 ' + q(cy) + 'L' + q(x) + ' ' + q(py) + 'V' + q(py + s) + 'Z"/>'
+    + '<rect class="sp-pan" x="' + q(px) + '" y="' + q(py) + '" width="' + q(s) + '" height="' + q(s) + '"/>'
+    + '<rect class="sp-lit" x="' + q(px) + '" y="' + q(py) + '" width="' + q(s) + '" height="' + q(s) + '" style="opacity:' + clamp(0.9 / n, 0.07, 0.9).toFixed(3) + '"/>';
+  if (ok){
+    let g = '';
+    for (let k = 1; k * c < s - 0.6 && k < 40; k++) g += 'M' + q(px + k * c) + ' ' + q(py) + 'v' + q(s) + 'M' + q(px) + ' ' + q(py + k * c) + 'h' + q(s);
+    if (g) h += '<path class="sp-grid" d="' + g + '"/>';
+    h += '<rect class="sp-cell" x="' + q(px) + '" y="' + q(py) + '" width="' + q(Math.min(c, s)) + '" height="' + q(Math.min(c, s)) + '"/>';
+  }
+  h += '<rect class="sp-out" x="' + q(px) + '" y="' + q(py) + '" width="' + q(s) + '" height="' + q(s) + '"/>';
+  sv.setAttribute('viewBox', '0 0 ' + q(w) + ' ' + q(hc)); sv.setAttribute('width', q(w)); sv.setAttribute('height', q(hc)); sv.innerHTML = h;
+  const dd = fmtD(Math.round(d * 2) / 2), row = S.rows.find(r => r.d === +dd);
+  let t = dd + ' cm', u;
+  if (free) u = '멀어질수록 빛이 넓게 퍼져요.';
+  else if (!ok) u = b ? '멀어질수록 빛이 넓게 퍼져요.' : '전등에서 나온 빛은 퍼지면서 나아가요.';
+  else {
+    t += ' · ' + cellsText(n) + '칸';
+    u = b && row === b ? '기준 거리예요. 여기서 빛이 닿는 넓이가 1칸이에요.'
+      : row && row.v != null && b && row.u === b.u && b.v > 0 ? '잰 값 ' + valU(row.v, row.u) + (row.c || row.o ? ' · 작게 나온 값' : ' · 기준의 ' + ratioText(row.v / b.v))
+      : '같은 빛이 ' + cellsText(n) + '칸에 나뉘어 닿아요.';
+  }
+  if ($('#stageT').textContent !== t) $('#stageT').textContent = t; if ($('#stageS').textContent !== u) $('#stageS').textContent = u;
+}
 const railIn = $('#railIn'), railDev = $('#railDev');
 function railSnap(d){ let best = S.sel, e = Infinity; for (const r of S.rows){ const q = Math.abs(r.d - d); if (q < e){ e = q; best = r.d; } } return best; }
 function setRailPos(d){
   R.d = d; railIn.style.setProperty('--f', clamp(d / R.max, 0, 1).toFixed(4));
   railDev.setAttribute('aria-valuemax', R.max); railDev.setAttribute('aria-valuenow', Math.round(d)); railDev.setAttribute('aria-valuetext', fmtD(Math.round(d * 2) / 2) + ' cm');
+  drawStage(d);
 }
 function renderRail(){
   const free = S.tab === 'free', sim = !!(cam && cam.sim);
@@ -2243,6 +2551,7 @@ function renderRail(){
   for (let d = 0; d <= R.max + 1e-9; d += st / 2) h += '<u ' + at(d) + '></u>' + (d % st ? '' : '<s ' + at(d) + '>' + d + '</s>');
   if (!free) for (const r of S.rows) h += '<b class="' + (r.v != null ? 'done' : '') + (r.d === S.sel ? ' sel' : '') + '" data-d="' + r.d + '" ' + at(r.d) + '></b>';
   $('#railMarks').innerHTML = h;
+  R.w = railIn.clientWidth; R.hc = parseFloat(getComputedStyle(railIn).getPropertyValue('--hc')) || 64;
   setRailPos(free ? SimCam.d : S.sel);
 }
 function railAt(e){ const b = railIn.getBoundingClientRect(); return (e.clientX - b.left) / b.width * R.max; }
@@ -2291,31 +2600,32 @@ function record(d, v, meta){
   normRows();
   let r = S.rows.find(x => x.d === d);
   if (!r){ r = { d, v: null }; S.rows.push(r); }
-  const prev = { v: r.v, u: r.u, cv: r.cv, s: r.s, c: r.c }, had = r.v != null, unit = E.unit;
-  r.v = v; r.u = unit; r.cv = +meta.cv.toFixed(3); r.s = sig(); r.c = meta.clipped ? 1 : 0; S.at = Date.now();
+  const prev = { v: r.v, u: r.u, cv: r.cv, s: r.s, c: r.c, o: r.o, t: r.t }, had = r.v != null, unit = E.unit;
+  r.v = v; r.u = unit; r.cv = +(+meta.cv || 0).toFixed(3); r.s = sig(); r.c = meta.clipped ? 1 : 0; r.o = meta.o || 0; r.t = S.at = Date.now();
   { const x = targets().find(q => q.d === d); S.guess.last = x ? x.k : 0; }
   const nxt = S.rows.slice().sort((a, b) => a.d - b.d).find(x => x.d > d && x.v == null);
   if (nxt) setSel(nxt.d);
   save(); renderSeries(); flashRow(d);
   try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
   let msg = fmtD(d) + ' cm · ' + (unit === 'lx' ? fmtVal(v, unit) + ' lx' : '상대 밝기 ' + fmtVal(v, unit)) + ' 기록';
-  if (meta.clipped) msg += ' (빛이 아주 밝아 어림값)'; else if (meta.cv > 0.08) msg += ' · 값이 흔들렸어요';
+  msg += meta.clipped ? ' · 넘쳐서 작게 나온 값' : meta.o ? ' · 전등이 원 밖으로 나가 작게 나온 값' : ' · ' + (meta.fk ? '깜빡여서 평균을 냄' : qName(meta.cv));
   toast(msg, had ? { label: '되돌리기', fn: () => { Object.assign(r, prev); setSel(d); save(); renderSeries(); } } : null);
   if (unit === 'lx' && nMeasured() >= 3 && window.UnitNav) setTimeout(() => UnitNav.stamp('lux'), had ? 0 : 1400);
 }
 function setMeasureLabel(t){ $('#measureLabel').textContent = t; }
 function startCapture(){
-  if (E.cap || E.busy || $('#btnMeasure').disabled) return;
+  if (E.cap || E.busy || E.zeroing || $('#btnMeasure').disabled) return;
   if (!E.running){ toast('카메라가 꺼져 있어요. 카메라 화면의 「다시 켜기」를 눌러 주세요.'); return; }
   const inp = $('#dInput'), sim = !!(cam && cam.sim), now = performance.now(); if (document.activeElement === inp) inp.blur();
   if (S.tab === 'series' && sim && S.sel < SIM_MIN){ toast('연습 모드는 10 cm부터 잴 수 있어요. 거리를 바꿔 주세요.'); return; }
   if (E.mode === 'auto' && !sim && (S.tab === 'hunt' || !relOk)){ openAuto(); return; }
   if (S.tab === 'hunt' && E.mode === 'man' && !paperOn()){ askPaper('hunt'); return; }
+  { const pc = precheck(); if (pc && pc.block){ askPaper(pc.id === 'nopaper' ? 'nopaper' : 'flat'); return; } }   // 종이 설정이 화면과 어긋남 → 고치고 잰다
   if (E.mode === 'man' && !paperOn() && E.tooBright && now - E.tooBright > 400 && !brightOk){ askPaper('bright'); return; }
   if (E.mode === 'pick'){ $('#pickPhoto').click(); return; }
   clearTimeout(labelT); labelT = 0;
   const c = E.cap = { phase: 'settle', t0: now, t1: 0, vals: [], tab: S.tab, d: S.sel, i: S.hunt.sel, shots: 0, p: 0 };
-  $('#btnMeasure').classList.add('busy'); $('#finder').classList.add('cap'); renderDock(); setMeasureLabel('손을 떼요'); updateTodo();
+  $('#btnMeasure').classList.add('busy'); $('#finder').classList.add('cap'); renderDock(); setMeasureLabel('손을 떼요'); updateTodo(); showAct(null);
   if (E.mode === 'photo') photoCapture(c);
   capAnim();
 }
@@ -2328,13 +2638,25 @@ function capAnim(){
   requestAnimationFrame(capAnim);
 }
 const statOf = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return { m, sd: Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length) }; };
+/* 여러 프레임을 하나의 값으로. 가운데 값(중앙값)에서 멀리 튄 프레임은 빼고 평균을 낸다.
+   raw = 프레임마다 흩어진 정도. 전등의 빠른 깜빡임은 raw만 키우고 평균에서는 지워진다.
+   sp = 0.3초씩 다섯 토막으로 묶은 평균이 흩어진 정도, drift = 앞 절반과 뒤 절반의 차이 → 평균을 내도 남는 흔들림(손 떨림, 전등·기기의 움직임) */
+function robust(a){
+  if (a.length < 3) return { m: a.length ? statOf(a).m : 0, sp: 0, raw: 0, drift: 0, n: a.length };
+  const s = a.slice().sort((x, y) => x - y), med = s[s.length >> 1], dev = s.map(x => Math.abs(x - med)).sort((x, y) => x - y), mad = 1.4826 * dev[dev.length >> 1];
+  const lim = Math.max(3 * mad, 0.02 * med, 1e-9), k = a.filter(x => Math.abs(x - med) <= lim), q = statOf(k), h = a.length >> 1;
+  const raw = q.m > 0 ? q.sd / q.m : 0, nb = Math.min(5, Math.floor(k.length / 4)), bm = []; for (let i = 0; i < nb; i++) bm.push(statOf(k.slice(Math.round(i * k.length / nb), Math.round((i + 1) * k.length / nb))).m);
+  return { m: q.m, sp: nb > 2 && q.m > 0 ? statOf(bm).sd / q.m : raw, raw, drift: med > 0 ? Math.abs(statOf(a.slice(h)).m - statOf(a.slice(0, h)).m) / med : 0, n: k.length };
+}
+/* 모으는 시간 1.5초 = 전등이 밝아졌다 어두워지는 주기(1/120초·1/100초)의 정수 배. 값이 5% 넘게 흩어지면 3.8초까지 더 모으고, 마지막 1.5초만 쓴다. */
 function stepCapture(now){
   const c = E.cap; if (!c || E.mode === 'photo') return;
   if (c.phase === 'settle'){ if (now - c.t0 >= SETTLE_MS){ c.phase = 'sample'; c.t1 = now; c.vals.length = 0; setMeasureLabel('측정 중…'); } return; }
   const e = now - c.t1;
   if (e >= SAMPLE_MS * 3){ finishCapture(); return; }
-  if (e < SAMPLE_MS || c.vals.length < 6) return;
-  const q = statOf(c.vals); if (q.m > 0 && q.sd / q.m > 0.05 && e < 3800){ setMeasureLabel('조금 더 재요…'); return; }   // 깜빡이는 전등은 더 오래 모아 평균을 낸다
+  if (e < SAMPLE_MS || c.vals.length < 8) return;
+  const q = robust(c.vals.filter(s => now - s.t <= SAMPLE_MS).map(s => s.v));
+  if ((q.sp > 0.05 || q.drift > 0.05) && e < 3800){ setMeasureLabel('조금 더 재요…'); return; }
   finishCapture();
 }
 async function photoCapture(c){
@@ -2350,10 +2672,15 @@ function abortCapture(){ E.cap = null; const b = $('#btnMeasure'); b.classList.r
 let labelT = 0;
 function finishCapture(){
   const c = E.cap; abortCapture();
-  if (!c || c.vals.length < 3){ toast('측정하지 못했어요. 카메라 화면을 확인하고 다시 눌러 주세요.'); return; }
-  if (E.mode === 'man' && !cam.sim && !paperOn() && E.flags.clipped && !brightOk){ askPaper('bright'); return; }   // 넘친 값은 묻지 않고 적지 않는다
-  const a = c.vals.slice().sort((x, y) => x - y), k = Math.floor(a.length * 0.1), q = statOf(a.slice(k, a.length - k));
-  commit(c, q.m, { cv: q.m > 0 ? q.sd / q.m : 0, clipped: !!E.flags.clipped });
+  const last = c && c.vals.length ? c.vals[c.vals.length - 1].t : 0, w = c ? c.vals.filter(s => last - s.t <= SAMPLE_MS) : [];
+  if (!c || w.length < 3){ toast('측정하지 못했어요. 카메라 화면을 확인하고 다시 눌러 주세요.'); return; }
+  { const pc = precheck() || PC.cur, b = pc && pc.block ? pc.id : (w.find(s => s.b) || {}).b;                 // 누를 때는 노출을 맞추는 중이라 못 본 어긋남을 재는 동안 봤다면 적지 않는다
+    if (b && !(b === 'nopaper' ? PC.paperSure : PC.flatNo)){ askPaper(b === 'nopaper' ? 'nopaper' : 'flat'); return; } }
+  const clip = w.filter(s => s.c).length / w.length >= 0.2;       // 재는 동안 다섯 번에 한 번 넘게 넘쳤으면 넘침
+  if (E.mode === 'man' && !cam.sim && !paperOn() && clip && !brightOk){ askPaper('bright'); return; }   // 넘친 값은 묻지 않고 적지 않는다
+  const q = robust(w.map(s => s.v));
+  const cv = Math.max(q.sp, q.drift);
+  commit(c, q.m, { cv, fk: q.raw > 0.06 && cv <= 0.05, clipped: clip, o: w.reduce((a, s) => Math.max(a, s.o), 0) });
 }
 function commit(c, raw, meta){
   const v = E.unit === 'lx' ? sig3(raw) : Math.round(raw * 10) / 10;
@@ -2372,23 +2699,58 @@ function fitCanvas(cv){
   return { ctx, w: r.width, h: r.height };
 }
 function niceMax(v){ if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+/* 눈금: 1·2·5로 떨어지는 간격 */
+function niceAxis(v, n){ if (!(v > 0)) return { max: 1, step: 1 / (n || 4) }; const raw = v / (n || 4), p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p, step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; return { max: Math.ceil(v / step - 1e-9) * step, step }; }
+/* 법칙 확인: 밝기가 거리의 제곱에 반비례하면 「거리 × 거리 × 밝기」가 어느 거리에서나 같다. 가운데 값을 1로 놓고 견준다. */
+function lawData(){
+  const u = E.unit, a = S.rows.filter(r => r.v > 0 && r.u === u).map(r => ({ d: r.d, k: r.d * r.d * r.v, bad: !!(r.c || r.o) }));
+  const g = a.filter(p => !p.bad), s = (g.length ? g : a).map(p => p.k).sort((x, y) => x - y), ref = s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 1;
+  const maxD = Math.max.apply(null, S.rows.map(r => r.d).concat([40]));
+  return { pts: a.map(p => ({ d: p.d, v: p.k / ref, bad: p.bad })), xMax: Math.ceil(maxD / 20) * 20, yLabel: '거리×거리×밝기 (가운데 값 = 1)' };
+}
+/* 잰 값 전체로 본 기울기: log(밝기) = p·log(거리) + … 에서 p. 제곱에 반비례하면 −2. 넘친 값·원 밖 값은 뺀다. */
+function fitSlope(){
+  const a = S.rows.filter(r => r.v > 0 && r.u === E.unit && !r.c && !r.o), n = a.length; if (n < 2) return { n, span: 1, p: NaN };
+  let sx = 0, sy = 0, sxx = 0, sxy = 0; for (const r of a){ const x = Math.log(r.d), y = Math.log(r.v); sx += x; sy += y; sxx += x * x; sxy += x * y; }
+  const den = n * sxx - sx * sx;
+  return { n, span: a[n - 1].d / a[0].d, p: den > 1e-12 ? (n * sxy - sx * sy) / den : NaN };
+}
+/* 잰 값이 법칙에 맞는지 한 가지 기준으로 판단한다(안내 카드와 법칙 확인 그래프가 같은 말을 하게).
+   few 값이 모자람 · ok 모두 ±10% 안 · near 가장 가까운 점만 낮음 · up 멀수록 올라감 · down 멀수록 내려감 · loose 기울기는 맞지만 흩어짐 · off 벗어난 점이 있음 */
+function lawVerdict(pts){
+  const g = (pts || lawData().pts).filter(p => !p.bad), fs = fitSlope(); if (g.length < 3 || fs.span < 2 || !Number.isFinite(fs.p)) return 'few';
+  const dev = a => Math.max.apply(null, a.map(p => Math.abs(p.v - 1))), q = fs.p + 2;
+  if (dev(g) <= 0.1) return 'ok';
+  if (g[0].v < 0.9 && dev(g.slice(1)) <= 0.1) return 'near';
+  if (q > 0.12) return 'up';
+  if (q < -0.12) return 'down';
+  return dev(g) <= 0.2 ? 'loose' : 'off';
+}
+function lawNote(pts){
+  return { few: '거리가 2배 넘게 차이 나도록 세 곳 넘게 재면 알 수 있어요.', ok: '점이 모두 1 가까이에 있어요. 밝기가 거리의 제곱에 반비례해요.',
+    near: '가장 가까운 점만 낮아요. 전등이 넓거나 빛이 넘쳤을 수 있어요. 더 먼 거리부터 재요.', up: '멀어질수록 점이 올라가요. 주변 빛이 섞였거나, 빛을 모아 주는 손전등일 수 있어요.',
+    down: '멀어질수록 점이 내려가요. 멀리서 전등이 가운데를 벗어났는지 봐요.', loose: '점이 1 둘레에 흩어져 있어요. 대체로 거리의 제곱에 반비례해요.', off: '1에서 많이 벗어난 점이 있어요. 그 거리를 다시 재요.' }[lawVerdict(pts)]
+    + ((pts || []).some(p => p.bad) ? ' 속이 빈 점은 빼고 봤어요.' : '');
+}
 function chartData(){
-  const u = E.unit, pts = S.rows.filter(r => r.v != null && r.u === u).map(r => ({ d: r.d, v: r.v }));
+  const u = E.unit, pts = S.rows.filter(r => r.v != null && r.u === u).map(r => ({ d: r.d, v: r.v, bad: !!(r.c || r.o) }));
   const maxD = Math.max.apply(null, S.rows.map(r => r.d).concat([40]));
   return { pts, gs: targets().filter(x => x.g).map(x => ({ d: x.d, v: x.b.v * x.g })), xMax: Math.ceil(maxD / 20) * 20, yLabel: u === 'lx' ? '밝기(lx)' : '상대 밝기' };
 }
 function chartCore(ctx, X, Y, W, H, o){
   const fs = o.fs || 12, ml = fs * 4.1, mr = fs * 1.3, mt = fs * 2.3, mb = fs * 3.1;
   const px = X + ml, py = Y + mt, pw = W - ml - mr, ph = H - mt - mb, pal = o.pal;
-  const vMax = niceMax(Math.max.apply(null, o.pts.concat(o.gs || []).map(p => p.v).concat([0])) * 1.06) || 1;
+  const ax = o.law ? niceAxis(Math.max(2, Math.max.apply(null, o.pts.map(p => p.v).concat([0])) * 1.06)) : niceAxis(Math.max.apply(null, o.pts.concat(o.gs || []).map(p => p.v).concat([0])) * 1.06), vMax = ax.max || 1;
   const sx = d => px + pw * d / o.xMax, sy = v => py + ph * (1 - v / vMax);
   ctx.save();
   ctx.font = '500 ' + fs + 'px Paperlogy, sans-serif'; ctx.lineWidth = 1; ctx.textBaseline = 'middle';
-  for (let i = 0; i <= 4; i++){
-    const v = vMax * i / 4, y = Math.round(sy(v)) + 0.5;
+  if (o.law){ ctx.fillStyle = pal.band || 'rgba(120,160,255,.16)'; ctx.fillRect(px, sy(1.1), pw, sy(0.9) - sy(1.1)); }      // 1에서 ±10% 띠
+  for (let i = 0; i * ax.step <= vMax + 1e-9; i++){
+    const v = i * ax.step, y = Math.round(sy(v)) + 0.5;
     ctx.strokeStyle = i === 0 ? pal.axis : pal.grid; ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y); ctx.stroke();
     if (o.pts.length){ ctx.fillStyle = pal.text; ctx.textAlign = 'right'; ctx.fillText(fmtAxis(v), px - fs * 0.6, y); }
   }
+  if (o.law){ const y = Math.round(sy(1)) + 0.5; ctx.strokeStyle = pal.fit; ctx.lineWidth = (o.lw || 2) * 0.9; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; }
   const xs = o.xMax <= 60 ? 10 : o.xMax <= 140 ? 20 : 50;
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   for (let d = 0; d <= o.xMax + 1e-9; d += xs){
@@ -2400,7 +2762,7 @@ function chartCore(ctx, X, Y, W, H, o){
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(o.yLabel, X + fs * 0.4, Y + fs * 1.2);
   ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
   if (o.sel != null && o.sel <= o.xMax){ ctx.strokeStyle = pal.sel; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(sx(o.sel), py); ctx.lineTo(sx(o.sel), py + ph); ctx.stroke(); ctx.setLineDash([]); }
-  const base = o.pts[0];
+  const base = o.pts.find(p => !p.bad) || o.pts[0];
   if (o.fit && base && base.v > 0){
     ctx.strokeStyle = pal.fit; ctx.lineWidth = (o.lw || 2) * 0.9; ctx.setLineDash([6, 5]); ctx.beginPath();
     let first = true;
@@ -2408,14 +2770,16 @@ function chartCore(ctx, X, Y, W, H, o){
     ctx.stroke(); ctx.setLineDash([]);
   }
   ctx.restore();
-  if (o.pts.length > 1){ ctx.strokeStyle = pal.line; ctx.lineWidth = o.lw || 2; ctx.lineJoin = 'round'; ctx.beginPath(); o.pts.forEach((p, i) => { if (i) ctx.lineTo(sx(p.d), sy(p.v)); else ctx.moveTo(sx(p.d), sy(p.v)); }); ctx.stroke(); }
+  /* 잰 점 사이는 재지 않은 곳이다. 곧은 선으로 이으면 그 사이 값이 선 위에 있다고 잘못 읽히므로 점만 찍는다. */
   for (const p of o.gs || []){ const q = (o.pr || 4.5) * 1.35, x = sx(p.d), y = sy(p.v); ctx.beginPath(); ctx.moveTo(x, y - q); ctx.lineTo(x + q, y); ctx.lineTo(x, y + q); ctx.lineTo(x - q, y); ctx.closePath(); ctx.lineWidth = (o.lw || 2); ctx.strokeStyle = pal.fit; ctx.stroke(); }
-  for (const p of o.pts){ if (p.d === o.hi){ ctx.beginPath(); ctx.arc(sx(p.d), sy(p.v), (o.pr || 4.5) + 5, 0, Math.PI * 2); ctx.globalAlpha = 0.28; ctx.fillStyle = pal.pt; ctx.fill(); ctx.globalAlpha = 1; } ctx.beginPath(); ctx.arc(sx(p.d), sy(p.v), o.pr || 4.5, 0, Math.PI * 2); ctx.fillStyle = pal.pt; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = pal.ptEdge; ctx.stroke(); }
+  for (const p of o.pts){ if (p.d === o.hi){ ctx.beginPath(); ctx.arc(sx(p.d), sy(p.v), (o.pr || 4.5) + 5, 0, Math.PI * 2); ctx.globalAlpha = 0.28; ctx.fillStyle = pal.pt; ctx.fill(); ctx.globalAlpha = 1; } ctx.beginPath(); ctx.arc(sx(p.d), sy(p.v), o.pr || 4.5, 0, Math.PI * 2);
+    if (p.bad){ ctx.fillStyle = pal.ptEdge; ctx.fill(); ctx.lineWidth = (o.lw || 2); ctx.strokeStyle = pal.pt; ctx.stroke(); }      // 넘침·원 밖: 속이 빈 점
+    else { ctx.fillStyle = pal.pt; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = pal.ptEdge; ctx.stroke(); } }
   ctx.restore();
   if (!o.pts.length){ ctx.save(); ctx.font = '500 ' + (fs + 1) + 'px Paperlogy, sans-serif'; ctx.fillStyle = pal.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('측정하면 여기에 점이 찍혀요', px + pw / 2, py + ph / 2); ctx.restore(); }
   const hp = o.hi != null && o.pts.find(p => p.d === o.hi);
   if (hp){                                                       // 고른 점의 값
-    const s = fmtD(hp.d) + ' cm · ' + (E.unit === 'lx' ? fmtVal(hp.v, 'lx') + ' lx' : fmtVal(hp.v, 'rel'));
+    const s = fmtD(hp.d) + ' cm · ' + (o.law ? hp.v.toFixed(2) : E.unit === 'lx' ? fmtVal(hp.v, 'lx') + ' lx' : fmtVal(hp.v, 'rel')) + (hp.bad ? ' · 작게 나온 값' : '');
     ctx.save(); ctx.font = '600 13px Paperlogy, sans-serif'; const bw = ctx.measureText(s).width + 20, bh = 28;
     const bx = clamp(sx(hp.d) + 12, px + 2, px + pw - bw - 2), by = clamp(sy(hp.v) - bh - 12, py + 2, py + ph - bh - 2);
     ctx.fillStyle = pal.tip; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 8); else ctx.rect(bx, by, bw, bh); ctx.fill();
@@ -2423,9 +2787,9 @@ function chartCore(ctx, X, Y, W, H, o){
   }
   return { sx, sy };
 }
-const G = { hi: null, geo: null };
+const G = { hi: null, geo: null, law: false };
 function pickPoint(e){
-  const cv = $('#chart'), b = cv.getBoundingClientRect(), x = e.clientX - b.left, pts = chartData().pts;
+  const cv = $('#chart'), b = cv.getBoundingClientRect(), x = e.clientX - b.left, pts = (G.law ? lawData() : chartData()).pts;
   let best = null, q = 34;
   if (G.geo) for (const p of pts){ const g = Math.abs(G.geo.sx(p.d) - x); if (g < q){ q = g; best = p.d; } }
   if (best !== G.hi){ G.hi = best; drawChart(); }
@@ -2433,21 +2797,26 @@ function pickPoint(e){
 $('#chart').addEventListener('pointerdown', pickPoint);
 $('#chart').addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pickPoint(e); });
 $('#chart').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && G.hi != null){ G.hi = null; drawChart(); } });
-function palette(){ return { grid: cssVar('--line-1'), axis: cssVar('--line-2'), text: cssVar('--text-3'), pt: cssVar('--lamp'), ptEdge: cssVar('--surface-1'), line: cssVar('--lamp'), fit: cssVar('--curve'), sel: cssVar('--line-2'), tip: cssVar('--text-1'), tipT: cssVar('--surface-0') }; }
+function palette(){ return { grid: cssVar('--line-1'), axis: cssVar('--line-2'), text: cssVar('--text-2'), pt: cssVar('--lamp'), ptEdge: cssVar('--surface-1'), line: cssVar('--lamp'), fit: cssVar('--curve'), sel: cssVar('--line-2'), tip: cssVar('--text-1'), tipT: cssVar('--surface-0'), band: cssVar('--band') }; }
 function drawChart(){
-  const cv = $('#chart'); if (!cv || !cv.offsetParent) return;
-  const f = fitCanvas(cv), d = chartData();
-  G.geo = chartCore(f.ctx, 0, 0, f.w, f.h, { hi: G.hi, pts: d.pts, gs: d.gs, xMax: d.xMax, yLabel: d.yLabel, fit: S.fit, sel: S.sel, pal: palette(), fs: 12 });
+  const cv = $('#chart'); if (!cv) return;
+  const rv = revealOk(), law = G.law = rv && S.gk === 'k', d = law ? lawData() : chartData(), un = E.unit === 'lx' ? ' lx' : '';
+  cv.setAttribute('aria-label', (law ? '법칙 확인 그래프. 거리 × 거리 × 밝기를 가운데 값을 1로 놓고 견줘요. ' : '거리에 따른 밝기 그래프. ')
+    + (d.pts.length ? d.pts.map(p => fmtD(p.d) + ' cm ' + (law ? p.v.toFixed(2) : fmtVal(p.v, E.unit) + un) + (p.bad ? '(작게 나온 값)' : '')).join(', ') + '.' : '아직 잰 값이 없어요.') + (law ? ' ' + lawNote(d.pts) : ''));
+  if (!cv.offsetParent) return;
+  const f = fitCanvas(cv);
+  G.geo = chartCore(f.ctx, 0, 0, f.w, f.h, law ? { hi: G.hi, pts: d.pts, xMax: d.xMax, yLabel: d.yLabel, law: true, sel: S.sel, pal: palette(), fs: 12 }
+    : { hi: G.hi, pts: d.pts, gs: d.gs, xMax: d.xMax, yLabel: d.yLabel, fit: S.fit && rv, sel: S.sel, pal: palette(), fs: 12 });
 }
 function drawSpark(){
   const cv = $('#spark'); if (!cv || !cv.offsetParent) return;
   const f = fitCanvas(cv), ctx = f.ctx, a = F.spark, pal = palette();
   const ml = 46, mr = 10, mt = 12, mb = 12, pw = f.w - ml - mr, ph = f.h - mt - mb;
-  const vMax = niceMax(Math.max.apply(null, a.concat([0])) * 1.1) || 1;
+  const ax = niceAxis(Math.max.apply(null, a.concat([0])) * 1.1, f.h > 260 ? 4 : 2), vMax = ax.max || 1;
   ctx.font = '500 12px Paperlogy, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right'; ctx.lineWidth = 1;
-  for (let i = 0; i <= 2; i++){ const y = Math.round(mt + ph * (1 - i / 2)) + 0.5; ctx.strokeStyle = i ? pal.grid : pal.axis; ctx.beginPath(); ctx.moveTo(ml, y); ctx.lineTo(ml + pw, y); ctx.stroke(); ctx.fillStyle = pal.text; ctx.fillText(fmtAxis(vMax * i / 2), ml - 7, y); }
-  if (a.length < 2) return;
-  const N = isPh() ? Math.max(12, a.length) : 120, sx = i => ml + pw * (N - a.length + i) / (N - 1), sy = v => mt + ph * (1 - v / vMax);
+  for (let i = 0; i * ax.step <= vMax + 1e-9; i++){ const y = Math.round(mt + ph * (1 - i * ax.step / vMax)) + 0.5; ctx.strokeStyle = i ? pal.grid : pal.axis; ctx.beginPath(); ctx.moveTo(ml, y); ctx.lineTo(ml + pw, y); ctx.stroke(); ctx.fillStyle = pal.text; ctx.fillText(fmtAxis(i * ax.step), ml - 7, y); }
+  if (a.length < 2){ if (!a.length){ ctx.textAlign = 'center'; ctx.fillStyle = pal.text; ctx.fillText(isPh() ? '재면 여기에 값이 이어져요' : '값이 여기에 이어져요', ml + pw / 2, mt + ph / 2); } return; }
+  const N = Math.max(isPh() ? 12 : 30, a.length), sx = i => ml + pw * i / (N - 1), sy = v => mt + ph * (1 - v / vMax);     // 처음에는 왼쪽부터 채워 나간다(오른쪽 끝에 얇게 몰리지 않게)
   ctx.beginPath(); a.forEach((v, i) => { if (i) ctx.lineTo(sx(i), sy(v)); else ctx.moveTo(sx(i), sy(v)); });
   ctx.strokeStyle = pal.line; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
   ctx.lineTo(sx(a.length - 1), mt + ph); ctx.lineTo(sx(0), mt + ph); ctx.closePath(); ctx.globalAlpha = 0.14; ctx.fillStyle = pal.line; ctx.fill(); ctx.globalAlpha = 1;
@@ -2534,73 +2903,130 @@ async function copyTable(){
   const ok = await copyText(text);
   toast(ok ? '표를 복사했어요. 스프레드시트에 붙여 넣어 보세요.' : '복사하지 못했어요. 표의 값을 직접 옮겨 적어 주세요.');
 }
-async function exportImage(){
-  const u = E.unit, all = S.rows.filter(r => r.v != null); if (!all.length) return;
-  const useU = all.some(r => r.u === u) ? u : all[0].u, rows = all.filter(r => r.u === useU), base = rows[0];
-  try { await Promise.all([document.fonts.load('800 40px Paperlogy'), document.fonts.load('500 24px Paperlogy'), document.fonts.load('600 24px Paperlogy')]); } catch (e) {}
-  const W = 1080, pad = 64, rowH = 62, headH = 196, tableH = (rows.length + 1) * rowH, chartH = 560, H = headH + tableH + 56 + chartH + 104;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#F6B81F'; x.fillRect(pad, 62, 10, 54);
-  x.fillStyle = '#1B2232'; x.textBaseline = 'alphabetic'; x.font = '800 50px Paperlogy, sans-serif'; x.fillText('거리에 따른 빛의 밝기', pad + 28, 108);
-  x.fillStyle = '#5F6980'; x.font = '500 26px Paperlogy, sans-serif';
-  x.fillText(new Date().toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' 측정', pad, 158);
-  let y = headH; const cols = [pad + 24, pad + 320, pad + 640];
-  x.fillStyle = '#F4F2EC'; x.fillRect(pad, y, W - pad * 2, rowH);
-  x.fillStyle = '#465066'; x.font = '600 25px Paperlogy, sans-serif'; x.textBaseline = 'middle';
-  ['거리(cm)', unitName(useU), '밝기 비'].forEach((t, i) => x.fillText(t, cols[i], y + rowH / 2));
-  y += rowH;
-  for (const r of rows){
-    x.strokeStyle = '#E1DCD0'; x.lineWidth = 2; x.beginPath(); x.moveTo(pad, y + rowH); x.lineTo(W - pad, y + rowH); x.stroke();
-    x.fillStyle = '#1B2232'; x.font = '600 28px Paperlogy, sans-serif'; x.fillText(fmtD(r.d), cols[0], y + rowH / 2);
-    x.font = '800 30px Paperlogy, sans-serif'; x.fillText(fmtVal(r.v, r.u), cols[1], y + rowH / 2);
-    x.fillStyle = '#465066'; x.font = '500 26px Paperlogy, sans-serif'; x.fillText(r === base ? '기준 (1배)' : (base.v > 0 ? ratioText(r.v / base.v) : '—'), cols[2], y + rowH / 2);
-    y += rowH;
-  }
-  y += 56;
-  const d = chartData();
-  chartCore(x, pad - 10, y, W - pad * 2 + 20, chartH, { pts: rows.map(r => ({ d: r.d, v: r.v })), gs: useU === u ? d.gs : [], xMax: d.xMax, yLabel: unitName(useU), fit: S.fit, sel: null, fs: 24, lw: 4, pr: 9,
-    pal: { grid: '#E8E4DA', axis: '#B9B2A2', text: '#5F6980', pt: '#F0A400', ptEdge: '#FFFFFF', line: '#F0A400', fit: '#2C62C9', sel: '#C6BFB0' } });
-  x.fillStyle = '#5F6980'; x.font = '500 24px Paperlogy, sans-serif'; x.textBaseline = 'alphabetic';
-  x.fillText('송쌤과학 조도계' + (S.src === 'sim' ? ' · 연습 모드(가상 전등) 값' : useU === 'lx' ? ' · 카메라로 어림한 값' : ' · 상대 밝기(lx 아님)') + (useU === u && d.gs.length ? ' · 마름모는 내 예상' : ''), pad, H - 44);
-  deliver(c, '조도계_결과_' + new Date().toLocaleDateString('sv-SE') + '.png', '조도계 결과');
+const A4H = 1528, FOOT = 104;                                    // 그림 너비 1,080일 때 A4 세로 길이
+function newSheet(W, H, k){                                      // 흰 종이 한 장(k배로 또렷하게)
+  const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k);
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H); return [c, x];
 }
-/* 만든 그림 내보내기: 아이폰·아이패드는 공유 창(사진에 저장), 그 밖에는 바로 내려받기, 앱 안 화면이나 공유가 막힌 때는 미리보기 */
+async function exportImage(kind){
+  const u = E.unit, all = S.rows.filter(r => r.v != null); if (!all.length) return;
+  const useU = all.some(r => r.u === u) ? u : all[0].u, rows = all.filter(r => r.u === useU), base = rows.find(r => !r.c && !r.o) || rows[0];
+  try { await Promise.all([document.fonts.load('800 40px Paperlogy'), document.fonts.load('500 24px Paperlogy'), document.fonts.load('600 24px Paperlogy')]); } catch (e) {}
+  const W = 1080, pad = 64, rowH = 62, headH = 196, d = chartData(), cols = [pad + 24, pad + 320, pad + 640];
+  const when = Math.max.apply(null, rows.map(r => r.t || 0)) || S.at, flag = rows.some(r => r.c || r.o);          // 저장한 때가 아니라 잰 때
+  const head = x => {
+    x.fillStyle = '#F6B81F'; x.fillRect(pad, 62, 10, 54);
+    x.fillStyle = '#1B2232'; x.textBaseline = 'alphabetic'; x.font = '800 50px Paperlogy, sans-serif'; x.fillText('거리에 따른 빛의 밝기', pad + 28, 108);
+    x.fillStyle = '#5F6980'; x.font = '500 26px Paperlogy, sans-serif';
+    x.fillText((when ? new Date(when).toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' 측정' : new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) + ' 저장')
+      + (flag ? ' · 괄호 표시는 실제보다 작게 나온 값' : ''), pad, 158);
+  };
+  const table = (x, y, part) => {
+    x.fillStyle = '#F4F2EC'; x.fillRect(pad, y, W - pad * 2, rowH);
+    x.fillStyle = '#465066'; x.font = '600 25px Paperlogy, sans-serif'; x.textBaseline = 'middle';
+    ['거리(cm)', unitName(useU), '밝기 비'].forEach((t, i) => x.fillText(t, cols[i], y + rowH / 2));
+    y += rowH;
+    for (const r of part){
+      x.strokeStyle = '#E1DCD0'; x.lineWidth = 2; x.beginPath(); x.moveTo(pad, y + rowH); x.lineTo(W - pad, y + rowH); x.stroke();
+      x.fillStyle = '#1B2232'; x.font = '600 28px Paperlogy, sans-serif'; x.fillText(fmtD(r.d), cols[0], y + rowH / 2);
+      x.font = '800 30px Paperlogy, sans-serif'; x.fillText(fmtVal(r.v, r.u), cols[1], y + rowH / 2);
+      if (r.c || r.o){ const w0 = x.measureText(fmtVal(r.v, r.u)).width; x.fillStyle = '#A04A00'; x.font = '600 24px Paperlogy, sans-serif'; x.fillText(r.c ? '(넘침)' : '(원 밖)', cols[1] + w0 + 12, y + rowH / 2); }
+      x.fillStyle = '#465066'; x.font = '500 26px Paperlogy, sans-serif'; x.fillText(r === base ? '기준 (1배)' : (base.v > 0 && !r.c && !r.o ? ratioText(r.v / base.v) : '—'), cols[2], y + rowH / 2);
+      y += rowH;
+    }
+  };
+  const chart = (x, y, h) => chartCore(x, pad - 10, y, W - pad * 2 + 20, h, { pts: rows.map(r => ({ d: r.d, v: r.v, bad: !!(r.c || r.o) })), gs: useU === u ? d.gs : [], xMax: d.xMax, yLabel: unitName(useU), fit: S.fit && revealOk(), sel: null, fs: 24, lw: 4, pr: 9,
+    pal: { grid: '#E8E4DA', axis: '#B9B2A2', text: '#5F6980', pt: '#F0A400', ptEdge: '#FFFFFF', line: '#F0A400', fit: '#2C62C9', sel: '#C6BFB0' } });
+  const foot = (x, H, pg) => {
+    x.fillStyle = '#5F6980'; x.font = '500 24px Paperlogy, sans-serif'; x.textBaseline = 'alphabetic';
+    x.fillText('송쌤과학 조도계' + (S.src === 'sim' ? ' · 연습 모드(가상 전등) 값' : useU === 'lx' ? ' · 카메라로 어림한 값' : ' · 상대 밝기(lx 아님)') + (useU === u && d.gs.length ? ' · 마름모는 내 예상' : ''), pad, H - 44);
+    if (pg){ x.textAlign = 'right'; x.fillText(pg, W - pad, H - 44); x.textAlign = 'left'; }
+  };
+  const name = '조도계_결과_' + new Date().toLocaleDateString('sv-SE');
+  if (kind !== 'pdf'){
+    const tableH = (rows.length + 1) * rowH, H = headH + tableH + 56 + 560 + FOOT, [c, x] = newSheet(W, H, 1);
+    head(x); table(x, headH, rows); chart(x, headH + tableH + 56, 560); foot(x, H);
+    deliver(await blobOf(c, 'image/png'), name + '.png', '조도계 결과'); return;
+  }
+  const plan = [], left = rows.slice();                          // A4 여러 장으로 나누기: 표가 길면 다음 장으로, 그래프는 표가 끝난 자리에
+  for (;;){
+    const top = plan.length ? 72 : headH, part = left.splice(0, Math.floor((A4H - FOOT - top) / rowH) - 1), end = top + (part.length ? (part.length + 1) * rowH + 56 : 0), room = A4H - FOOT - end;
+    const g = !left.length && room >= 420 ? Math.min(560, room) : 0; plan.push({ top, part, end, g }); if (g) break;
+  }
+  savePdf(plan.map((q, i) => () => {
+    const [c, x] = newSheet(W, A4H, 2); if (!i) head(x); if (q.part.length) table(x, q.top, q.part); if (q.g) chart(x, q.end, q.g);
+    foot(x, A4H, plan.length > 1 ? (i + 1) + ' / ' + plan.length : ''); return c;
+  }), name + '.pdf', '거리에 따른 빛의 밝기');
+}
+const blobOf = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
+/* PDF 만들기: A4 한 장마다 그림 한 장을 담는다. 따로 내려받는 부품이 없어 인터넷이 끊겨도 된다. */
+async function makePdf(draws, title){
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0;
+  const put = d => { const a = typeof d === 'string' ? enc.encode(d) : d; parts.push(a); len += a.length; };
+  const obj = (n, head, bin) => { off[n] = len; put(n + ' 0 obj\n' + head); if (bin){ put('\nstream\n'); put(bin); put('\nendstream'); } put('\nendobj\n'); };
+  const hex = t => '<FEFF' + Array.from({ length: t.length }, (_, i) => t.charCodeAt(i).toString(16).padStart(4, '0')).join('').toUpperCase() + '>';
+  const p2 = n => String(n).padStart(2, '0'), t = new Date(), z = -t.getTimezoneOffset(), za = Math.abs(z);
+  const date = 'D:' + t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + p2(t.getHours()) + p2(t.getMinutes()) + p2(t.getSeconds()) + (z < 0 ? '-' : '+') + p2(Math.floor(za / 60)) + "'" + p2(za % 60) + "'";
+  put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, '<< /Type /Catalog /Pages 2 0 R /Lang (ko-KR) /ViewerPreferences << /DisplayDocTitle true >> >>');
+  obj(2, '<< /Type /Pages /Count ' + draws.length + ' /Kids [' + draws.map((_, i) => (4 + i * 3) + ' 0 R').join(' ') + '] >>');
+  obj(3, '<< /Title ' + hex(title) + ' /Author ' + hex('송쌤과학 조도계') + ' /CreationDate (' + date + ') >>');
+  let first = null;
+  for (let i = 0; i < draws.length; i++){
+    const c = draws[i](), jpg = await blobOf(c, 'image/jpeg', 0.94), n = 4 + i * 3; if (!jpg) throw new Error('jpeg'); if (!first) first = jpg;
+    const bin = new Uint8Array(await jpg.arrayBuffer()), w = c.width, h = c.height, ph = 595.28 * h / w, cmd = enc.encode('q 595.28 0 0 ' + ph.toFixed(2) + ' 0 ' + (841.89 - ph).toFixed(2) + ' cm /Im Do Q');
+    c.width = c.height = 0;                                       // 휴대폰 메모리를 바로 돌려준다
+    obj(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im ' + (n + 2) + ' 0 R >> >> /Contents ' + (n + 1) + ' 0 R >>');
+    obj(n + 1, '<< /Length ' + cmd.length + ' >>', cmd);
+    obj(n + 2, '<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>', bin);
+  }
+  const at = len, N = 4 + draws.length * 3;
+  put('xref\n0 ' + N + '\n0000000000 65535 f \n'); for (let i = 1; i < N; i++) put(String(off[i]).padStart(10, '0') + ' 00000 n \n');
+  put('trailer\n<< /Size ' + N + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + at + '\n%%EOF\n');
+  return { pdf: new Blob(parts, { type: 'application/pdf' }), first };
+}
+async function savePdf(draws, name, title){
+  let r = null; try { r = await makePdf(draws, title); } catch (e) {}
+  if (!r){ toast('PDF를 만들지 못했어요. 이미지로 저장해 주세요.'); return; }
+  deliver(r.pdf, name, title, r.first);
+}
+/* 만든 파일 내보내기: 아이폰·아이패드는 공유 창(사진·파일에 저장), 그 밖에는 바로 내려받기, 앱 안 화면이나 공유가 막힌 때는 미리보기 */
 let shotBlob = null, shotName = '', shotUrl = '';
 function saveBlob(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
-function shareFile(){ try { const f = new File([shotBlob], shotName, { type: 'image/png' }); return navigator.canShare && navigator.canShare({ files: [f] }) ? f : null; } catch (e) { return null; } }
-async function deliver(c, name, title){
-  const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+function shareFile(){ try { const f = new File([shotBlob], shotName, { type: shotBlob.type }); return navigator.canShare && navigator.canShare({ files: [f] }) ? f : null; } catch (e) { return null; } }
+async function deliver(blob, name, title, view){
+  const pdf = /\.pdf$/.test(name);
   if (!blob){ toast('이미지를 만들지 못했어요.'); return; }
   shotBlob = blob; shotName = name; const file = shareFile();
-  if (!inApp && !isIOS){ saveBlob(blob, name); toast('이미지를 저장했어요.'); return; }
+  if (!inApp && !isIOS){ saveBlob(blob, name); toast(pdf ? 'PDF로 저장했어요.' : '이미지를 저장했어요.'); return; }
   if (!inApp && file) try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-  if (shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(blob);
+  if (shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(view || blob);
+  $('#imTitle').textContent = pdf ? '결과 PDF' : '결과 이미지'; $('#shotHint').textContent = pdf ? '첫 장 미리보기예요. 아래 단추로 PDF를 저장해요.' : '그림을 길게 누르면 사진에 저장할 수 있어요.';
   $('#shotImg').src = shotUrl; $('#btnImgShare').hidden = !file; openSheet('sheetImg');
 }
 $('#btnImgShare').addEventListener('click', async () => { const f = shareFile(); if (f) try { await navigator.share({ files: [f] }); } catch (e) {} });
-$('#btnImgSave').addEventListener('click', () => { saveBlob(shotBlob, shotName); toast('파일로 저장했어요. 안 보이면 그림을 길게 눌러 저장해요.'); });
-async function exportHunt(){
+$('#btnImgSave').addEventListener('click', () => { saveBlob(shotBlob, shotName); toast(/\.pdf$/.test(shotName) ? 'PDF로 저장했어요. 안 보이면 다른 브라우저에서 열어요.' : '파일로 저장했어요. 안 보이면 그림을 길게 눌러 저장해요.'); });
+async function exportHunt(kind){
   const P = hP().filter(p => p.v != null); if (!P.length) return;
   try { await Promise.all(['800 40px', '600 24px', '500 24px'].map(f => document.fonts.load(f + ' Paperlogy'))); } catch (e) {}
-  const L = LADDER.map(x => ({ n: x[0], v: x[1], s: x[2] })).concat(P.map(p => ({ n: p.n, v: p.v, me: true }))).sort((a, b) => b.v - a.v), W = 1080, pad = 64, rh = 74, H = 210 + L.length * rh + 110;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H); x.fillStyle = '#F6B81F'; x.fillRect(pad, 62, 10, 54);
+  const L = LADDER.map(x => ({ n: x[0], v: x[1], s: x[2] })).concat(P.map(p => ({ n: p.n, v: p.v, me: true, c: p.c }))).sort((a, b) => b.v - a.v), W = 1080, pad = 64, rh = 74, pdf = kind === 'pdf', H = pdf ? Math.max(A4H, 210 + L.length * rh + 110) : 210 + L.length * rh + 110;
+  const [c, x] = newSheet(W, H, pdf ? 2 : 1); x.fillStyle = '#F6B81F'; x.fillRect(pad, 62, 10, 54);
   x.fillStyle = '#1B2232'; x.font = '800 50px Paperlogy, sans-serif'; x.fillText('빛 사냥 · 빛의 사다리', pad + 28, 108);
-  x.fillStyle = '#5F6980'; x.font = '500 26px Paperlogy, sans-serif'; x.fillText(new Date().toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) + ' 측정 · 막대 한 칸마다 10배', pad, 158);
+  x.fillStyle = '#5F6980'; x.font = '500 26px Paperlogy, sans-serif'; x.fillText(new Date(S.hunt.at || Date.now()).toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) + (S.hunt.at ? ' 측정' : ' 저장') + ' · 막대 한 칸마다 10배', pad, 158);
   x.textBaseline = 'middle';
   L.forEach((r, i) => {
     const y = 210 + i * rh + rh / 2, w = 430 * clamp((Math.log10(Math.max(r.v, 0.1)) + 1) / 6, 0.015, 1);
     x.fillStyle = r.me ? '#1B2232' : '#7A8294'; x.font = (r.me ? '800' : '500') + ' 28px Paperlogy, sans-serif'; x.textAlign = 'left'; x.fillText(r.n, pad, y);
     x.fillStyle = '#ECEEF1'; x.fillRect(340, y - 12, 430, 24); x.fillStyle = r.me ? '#F0A400' : '#B4BCC8'; x.fillRect(340, y - 12, w, 24);
     x.fillStyle = '#FFFFFF'; for (let k = 1; k < 6; k++) x.fillRect(340 + 430 * k / 6 - 2, y - 12, 4, 24);
-    x.fillStyle = r.me ? '#1B2232' : '#7A8294'; x.textAlign = 'right'; x.fillText((r.me ? fmtVal(r.v, 'lx') : '약 ' + r.s) + ' lx', W - pad, y);
+    x.fillStyle = r.me ? '#1B2232' : '#7A8294'; x.textAlign = 'right'; x.fillText((r.me ? fmtVal(r.v, 'lx') : '약 ' + r.s) + ' lx' + (r.c ? ' (넘침)' : ''), W - pad, y);
   });
   x.textAlign = 'left'; x.fillStyle = '#5F6980'; x.font = '500 24px Paperlogy, sans-serif';
   x.fillText('송쌤과학 조도계' + (S.src === 'sim' ? ' · 연습 모드 값' : ' · 카메라로 어림한 값'), pad, H - 52);
-  deliver(c, '빛사냥_결과_' + new Date().toLocaleDateString('sv-SE') + '.png', '빛 사냥 결과');
+  const name = '빛사냥_결과_' + new Date().toLocaleDateString('sv-SE');
+  if (pdf) savePdf([() => c], name + '.pdf', '빛 사냥 결과'); else deliver(await blobOf(c, 'image/png'), name + '.png', '빛 사냥 결과');
 }
-$('#btnHuntImg').addEventListener('click', exportHunt);
+$('#btnHuntImg').addEventListener('click', () => exportHunt('png')); $('#btnHuntPdf').addEventListener('click', () => exportHunt('pdf'));
 async function clearAll(){
   if (!S.rows.some(r => r.v != null)) return;
   if (!await confirmBox('기록을 모두 지울까요?', '표에 적힌 밝기 값이 모두 사라져요.', '지우기')) return;
@@ -2608,7 +3034,7 @@ async function clearAll(){
 }
 function clearNow(){
   const backup = JSON.stringify(S.rows), sel = S.sel, gb = S.guess;
-  S.rows.forEach(r => { r.v = null; delete r.u; delete r.cv; delete r.s; delete r.c; }); S.guess = { base: 0, g: {}, skip: false };
+  S.rows.forEach(r => { r.v = null; delete r.u; delete r.cv; delete r.s; delete r.c; delete r.o; delete r.t; }); S.guess = { base: 0, g: {}, skip: false };
   G.hi = null; setSel(S.plan.start); save(); renderSeries(); showResume();
   toast('기록을 모두 지웠어요.', { label: '되돌리기', fn: () => { S.rows = JSON.parse(backup); S.guess = gb; setSel(sel); save(); renderSeries(); showResume(); } });
 }
@@ -2628,6 +3054,11 @@ function renderDiag(){
   } else if (isPh()) lines.push('방식: ' + (E.mode === 'photo' ? '사진을 찍어 계산' : '고른 사진으로 계산') + (E.shot ? ' · ' + secText(E.shot.t) + ' · ISO ' + Math.round(E.shot.iso) + ' · f/' + E.shot.N.toFixed(1) + ' · 사진 밝기 ' + E.shot.Y.toFixed(3) + ' · 고른 정도 ' + (E.shot.flat || 0).toFixed(2) : ''));
   else lines.push('상대 밝기로 재는 이유: ' + ({ auto: '노출 고정 기능 없음', lockonly: '노출 시간 조절 기능 없음', ignored: '노출 설정이 적용되지 않음', apply: '노출 설정 실패', noexif: '사진에 노출 정보 없음', nophoto: '사진 찍기 실패' }[E.relWhy] || '—'));
   if (cam && !cam.sim){ const c = cam.caps || {}; lines.push('카메라: ' + (cam.label || '이름 없음') + ' · ' + cam.size().join('×')); lines.push('지원: 노출 시간 ' + (c.expMin != null ? c.expMin + '~' + c.expMax : '없음') + ' · ISO ' + (c.hasIso ? c.isoMin + '~' + c.isoMax : '없음')); }
+  if (E.mode === 'man' && cam && !cam.sim){
+    lines.push('실제 노출: ' + (E.act && E.act.rt ? '카메라가 알려 준 값으로 계산' : '카메라가 알려 주지 않아 요청한 값으로 계산') + (E.act && E.act.ri && !(cam.caps || {}).hasIso ? ' · ISO도 읽음' : ''));
+    if (E.lin) lines.push('밝기 반응: 노출 ' + E.lin.k.toFixed(2) + '배 → 값 ' + (E.lin.k * E.lin.r).toFixed(2) + '배' + (Math.abs(E.lin.r - 1) > 0.06 ? ' (휘어 있음)' : ' (곧음)'));
+  }
+  if (Z.on) lines.push('주변 빛: ' + fmtVal(Z.lx, E.unit) + ' 기억' + (Z.kind === 'lamp' ? ' · 지금 노출에서 빼는 값 ' + fmtVal(zeroPart(), E.unit) : ''));
   if (st && st.peakLin != null) lines.push('화면: 최고 ' + st.peakLin.toFixed(2) + ' · 평균 ' + st.M.toFixed(4) + ' · 포화 ' + (st.sat * 100).toFixed(1) + '%');
   lines.push(APP_VERSION);
   $('#diag').textContent = lines.join('\n');
@@ -2636,6 +3067,8 @@ function renderDiag(){
   $('#setLive').textContent = E.running && Number.isFinite(E.smooth) ? fmtVal(E.smooth, E.unit) + un : '—';
   $('#zeroInfo').textContent = E.zero > 0 ? '지금 밝기 (주변 빛 ' + fmtVal(E.zero, E.unit) + un + ' 뺌)' : '지금 밝기';
   $('#btnZeroOff').disabled = !(E.zero > 0);
+  const zh = S.tab === 'hunt' ? '빛 사냥에서는 그곳의 빛을 모두 재요. 주변 빛은 빼지 않아요.' : cam && cam.sim ? '연습 모드에서는 가상 전등을 잠깐 끄고 교실 빛을 재서 빼요.' : '전등을 끈 채로 누르면 지금 밝기를 0으로 잡아요. 주변이 밝을 때 써요.';
+  if ($('#zeroHint').textContent !== zh) $('#zeroHint').textContent = zh;
 }
 function openSettings(){
   $('#pStart').value = S.plan.start; $('#pEnd').value = S.plan.end; $('#pStep').value = S.plan.step; planState();
@@ -2659,7 +3092,8 @@ function applyPlan(){
 
 /* ───────── 안내 카드: 재기 전 → 예상 → 견주기 → 정리 ───────── */
 const GUESS = { 2: [['그대로', 1], ['1/2배', 1 / 2], ['1/4배', 1 / 4], ['1/8배', 1 / 8]], 3: [['1/3배', 1 / 3], ['1/6배', 1 / 6], ['1/9배', 1 / 9], ['1/12배', 1 / 12]] };
-const baseRow = () => S.rows.find(r => r.v != null && r.u === E.unit) || null;
+/* 기준 = 가장 가까운 거리의 값. 다만 넘쳤거나 원 밖으로 나가 작게 나온 값은 기준으로 삼지 않는다(모든 밝기 비가 틀어진다). */
+const baseRow = () => S.rows.find(r => r.v != null && r.u === E.unit && !r.c && !r.o) || S.rows.find(r => r.v != null && r.u === E.unit) || null;
 function targets(){                                               // 기준 거리의 2배·3배 자리(거리 계획에 있을 때만)
   const b = baseRow(); if (!b || !(b.v > 0)) return [];
   if (S.guess.base !== b.d) S.guess = { base: b.d, g: {}, skip: S.guess.skip };
@@ -2678,22 +3112,29 @@ function coachHtml(){
   const sim = !!(cam && cam.sim);
   if (!E.running) return '';
   if (E.mode === 'auto' && !sim) return '<h2>이 기기는 카메라가 밝기를 스스로 맞춰요</h2><p class="d">거리를 바꿔도 값이 제대로 달라지지 않아 거리 실험에는 맞지 않아요.</p><div class="hrow"><button class="btn secondary sm" type="button" data-c="ways">다른 방법 보기</button></div>';
-  if (S.tab !== 'series' || E.unit !== 'lx') return '';
+  if (S.tab === 'hunt') return '<h2>빛 사냥</h2><p class="d">다섯 곳의 밝기 순서를 예상하고, 직접 재서 견줘요.</p><ol class="tips"><li>밝을 것 같은 곳부터 차례로 눌러요.</li><li>그곳에 기기를 놓고 측정을 눌러요.</li><li>빛의 사다리에서 햇빛, 촛불과 견줘요.</li></ol>';
+  if (S.tab === 'free') return '<h2>자유 측정</h2><p class="d">값이 계속 바뀌어요. 기기를 돌려 가장 밝은 쪽을 찾아봐요.</p><ol class="tips"><li>「값 멈추기」를 누르면 지금 값에서 멈춰요.</li><li>「처음부터」를 누르면 최저·평균·최고를 비워요.</li></ol>';
+  if (E.unit !== 'lx') return '';
   const b = baseRow(), T = targets(), plan = planList(), all = plan.every(d => S.rows.some(r => r.d === d && r.v != null));
   if (!b){
-    if (sim) return '<h2>연습 모드</h2><p class="d">가상 전등이에요. 아래 줄자의 기기를 끌어 거리를 바꾸면 카메라 화면 속 전등도 달라져요.</p>';
-    return '<h2>재기 전에</h2><p class="d">' + (isPaper() ? '흰 종이는 끝날 때까지 떼지 않아요. ' : '전등을 카메라 화면의 원 안에 맞춰요. ') + '교실이 밝으면 전등을 끄고 「주변 빛 빼기」를 먼저 눌러요.</p>'
+    if (sim) return '<h2>연습 모드</h2><p class="d">가상 전등이에요. 줄자의 기기를 끌어 거리를 바꿔 봐요. 진짜 전등을 재려면 숫자 위의 「실제」를 눌러요.</p>';
+    return '<h2>재기 전에</h2><p class="d">' + (isPaper() ? '흰 종이는 끝날 때까지 떼지 않아요. ' : '전등을 카메라 화면의 원 안에 맞춰요. ') + '교실이 밝으면 전등을 끄고 「주변 빛 빼기」를 먼저 눌러요.'
+      + (E.lin && Math.abs(E.lin.r - 1) > 0.06 ? ' 이 카메라는 lx 값이 실제와 꽤 다를 수 있어요. 거리끼리 견주는 데는 괜찮아요.' : '') + '</p>'
       + (E.mode === 'pick' ? '' : '<div class="hrow"><button class="btn secondary sm" type="button" data-c="zero">' + (E.zero > 0 ? '주변 빛 다시 빼기' : '주변 빛 빼기') + '</button></div>');
   }
   const done = nMeasured() >= 3 && ((T.length && T.every(x => x.v != null)) || all);
   if (done){
-    const x2 = T.find(x => x.k === 2 && x.v != null), r2 = x2 ? x2.v / b.v : 0.25; let t;
-    if (r2 > 0.36) t = '잰 값이 1/4배보다 커요. 주변 빛이 섞였거나, 빛을 모아 주는 손전등일 수 있어요. 더 어둡게 하거나 주변 빛을 빼고 다시 재 봐요.';
-    else if (r2 < 0.16) t = '잰 값이 1/4배보다 작아요. 멀리 옮길 때 전등이 ' + (isPaper() ? '렌즈 정면' : '원 가운데') + '에서 벗어나지 않았는지 봐요.';
+    /* 2배 거리 한 곳만 보지 않고 잰 값 전체의 기울기로 판단한다. 값이 모자라면 모자란다고 말한다(재지 않은 값을 1/4배로 치지 않는다). */
+    const lv = lawVerdict(), good = lv === 'ok' || lv === 'loose', bad = S.rows.filter(r => r.v != null && r.u === b.u && (r.c || r.o)).length; let t;
+    if (lv === 'few') t = '아직 값이 모자라요.' + (bad ? ' 「넘침」「원 밖」 값은 빼고 봤어요.' : '') + ' 거리가 2배 넘게 차이 나도록 세 곳 넘게 재면 알 수 있어요.';
+    else if (lv === 'up') t = '밝기가 거리의 제곱에 반비례할 때보다 덜 줄었어요. 주변 빛이 섞였거나, 빛을 모아 주는 손전등일 수 있어요. 주변 빛을 빼고 다시 재 봐요.';
+    else if (lv === 'near') t = '가장 가까운 거리의 값만 작게 나왔어요. 전등이 넓거나 빛이 넘쳤을 수 있어요. 더 먼 거리부터 다시 재 봐요.';
+    else if (lv === 'down') t = '밝기가 거리의 제곱에 반비례할 때보다 더 많이 줄었어요. 멀리 옮길 때 전등이 ' + (isPaper() ? '렌즈 정면' : '원 가운데') + '에서 벗어나지 않았는지 봐요.';
+    else if (lv === 'off') t = '값이 고르지 않아요. 「법칙 확인」 그래프에서 1에서 벗어난 거리를 찾아 다시 재 봐요.';
     else t = '거리가 2배, 3배가 되면 밝기는 약 1/4배, 1/9배가 돼요. 같은 빛이 4배, 9배 넓은 곳으로 퍼지기 때문이에요. 별빛도 똑같아서, 같은 별이라도 멀리 있으면 훨씬 어둡게 보여요.';
     const G = T.filter(x => x.v != null && x.g).map(x => '<li><span>' + fmtD(x.d) + ' cm</span><span>예상 ' + guessName(x.k, x.g) + '</span><b>' + ratioText(x.v / b.v) + '</b></li>').join('');
-    return '<h2>알아낸 것</h2>' + (G ? '<ul class="sum">' + G + '</ul>' : '') + '<p class="' + (r2 > 0.36 || r2 < 0.16 ? 'd' : 'q') + '">' + t + '</p>'
-      + (S.fit ? '' : '<div class="hrow nar"><button class="btn secondary sm" type="button" data-c="fit">그래프에서 예상 곡선과 견주기</button></div>');
+    return '<h2>알아낸 것</h2>' + (G ? '<ul class="sum">' + G + '</ul>' : '') + '<p class="' + (good ? 'q' : 'd') + '">' + t + '</p>'
+      + '<div class="hrow nar">' + (S.fit ? '' : '<button class="btn secondary sm" type="button" data-c="fit">그래프에서 예상 곡선과 견주기</button>') + (S.gk === 'k' ? '' : '<button class="btn secondary sm" type="button" data-c="law">법칙 확인 보기</button>') + '</div>';
   }
   const last = T.find(x => x.k === S.guess.last && x.v != null && x.g);
   const ask = S.guess.skip ? null : T.find(x => x.v == null && !x.g && (x.k === 2 || T.some(y => y.k === 2 && (y.g || y.v != null)) || !T.some(y => y.k === 2)));
@@ -2709,14 +3150,15 @@ function coachHtml(){
 }
 let coachH = '';
 function renderCoach(){ const el = $('#coach'), h = coachHtml().replace(/((?:약 )?1\/[\d.]+배)(?=[,가])/g, '<span class="nb">$1</span>');   // 「1/9배」가 줄 끝에서 갈라지지 않게
-  el.hidden = !h; if (h !== coachH){ coachH = h; el.innerHTML = h; } }
+  el.hidden = !h; el.classList.toggle('wide', !!h && S.tab !== 'series'); if (h !== coachH){ coachH = h; el.innerHTML = h; } }
 $('#coach').addEventListener('click', e => {
   const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
   if (c === 'g'){ S.guess.g[b.dataset.k] = +b.dataset.g; save(); renderSeries(); const n = $('#coach .opt'); if (n) n.focus({ preventScroll: true }); }
   else if (c === 'skip'){ S.guess.skip = true; save(); renderSeries(); }
   else if (c === 'zero') zeroNow();
   else if (c === 'ways') openAuto();
-  else if (c === 'fit'){ S.fit = true; S.view = 'graph'; save(); renderSeries(); $('#duo').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  else if (c === 'fit'){ S.fit = true; S.gk = 'e'; S.view = 'graph'; save(); renderSeries(); $('#duo').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  else if (c === 'law'){ S.gk = 'k'; S.view = 'graph'; G.hi = null; save(); renderSeries(); $('#duo').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 });
 
 /* ───────── 빛 사냥 ───────── */
@@ -2725,6 +3167,8 @@ const SIM_HUNT = [2600, 430, 310, 140, 32].map(v => v * (0.86 + Math.random() * 
 const hP = () => S.hunt.p, hN = () => hP().filter(p => p.v != null).length;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function huntRank(){ return hP().map((p, i) => ({ i, v: p.v })).sort((a, b) => b.v - a.v).reduce((m, x, k) => { m[x.i] = k + 1; return m; }, {}); }
+/* 받침에 따라 은/는, 이/가를 고른다(「책상 밑」은, 「창가」는) */
+function josa(w, a, b){ const s = String(w).trim(), c = s.charCodeAt(s.length - 1); if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 ? a : b; return /[013678LMNRlmnr]$/.test(s) ? a : b; }
 const timesText = r => r >= 10 ? '약 ' + Math.round(sig3(r)).toLocaleString('ko-KR') + '배' : '약 ' + r.toFixed(1).replace(/\.0$/, '') + '배';
 let hEdit = -1;
 function renderHunt(){
@@ -2735,7 +3179,7 @@ function renderHunt(){
   let d = g ? '가장 밝을 것 같은 곳이 1번이에요. 다섯 곳의 순서를 정하면 재기 시작해요.' : '기기를 그곳에 놓고, 렌즈가 빛이 오는 쪽을 보게 해요. 줄을 누르면 잴 곳이 바뀌어요.';
   if (done){
     const s = hP().slice().sort((a, b) => b.v - a.v), hit = hP().filter((p, i) => p.g === real[i]).length, lo = s[4].v;
-    d = (H.skip ? '' : '다섯 곳 가운데 ' + hit + '곳의 순서를 맞혔어요. ') + (lo > 0 ? '가장 밝은 「' + s[0].n + '」는 가장 어두운 「' + s[4].n + '」보다 ' + timesText(s[0].v / lo) + ' 밝아요. 눈은 밝기에 맞춰 스스로 조절해서 이 차이를 크게 느끼지 못해요.' : '');
+    d = (H.skip ? '' : '다섯 곳 가운데 ' + hit + '곳의 순서를 맞혔어요. ') + (lo > 0 ? '가장 밝은 「' + s[0].n + '」' + josa(s[0].n, '은', '는') + ' 가장 어두운 「' + s[4].n + '」보다 ' + timesText(s[0].v / lo) + ' 밝아요. 눈은 밝기에 맞춰 스스로 조절해서 이 차이를 크게 느끼지 못해요.' : '');
   }
   $('#huntD').textContent = d;
   $('#huntRows').innerHTML = hP().map((p, i) => {
@@ -2743,12 +3187,12 @@ function renderHunt(){
     return '<div class="hr' + (!g && i === H.sel ? ' sel' : '') + '" role="button" tabindex="0" data-i="' + i + '" aria-label="' + esc(p.n) + (g ? (p.g ? ', 예상 ' + p.g + '번' : ', 순서를 정하지 않음') : p.v != null ? ', ' + valU(p.v, 'lx') : ', 아직 재지 않음') + '">'
       + '<span class="rk num' + (done ? ' real' : p.g ? ' on' : '') + '">' + rk + '</span>'
       + '<span class="nm">' + (hEdit === i ? '<input id="hName" maxlength="9" value="' + esc(p.n) + '" aria-label="곳 이름">' : esc(p.n) + tag) + '</span>'
-      + '<span class="vl num">' + (p.v != null ? fmtVal(p.v, 'lx') + '<small>lx</small>' : '') + '</span>'
+      + '<span class="vl num">' + (p.v != null ? fmtVal(p.v, 'lx') + '<small>lx' + (p.c ? ' · 넘침' : '') + '</small>' : '') + '</span>'
       + '<button class="del" type="button" data-e="' + i + '" aria-label="' + esc(p.n) + ' 이름 바꾸기">' + icon('pen') + '</button></div>';
   }).join('');
   const L = LADDER.map(x => ({ n: x[0], v: x[1], s: x[2] })).concat(hP().filter(p => p.v != null).map(p => ({ n: p.n, v: p.v, me: true }))).sort((a, b) => b.v - a.v);
   $('#huntLad').innerHTML = L.map(x => '<div class="lr' + (x.me ? ' me' : '') + '"><span class="n">' + esc(x.n) + '</span><span class="bar"><i style="--w:' + clamp((Math.log10(Math.max(x.v, 0.1)) + 1) / 6 * 100, 1.5, 100).toFixed(1) + '%"></i></span><span class="v">' + (x.me ? fmtVal(x.v, 'lx') : '약 ' + x.s) + ' lx</span></div>').join('');
-  $('#btnHuntImg').disabled = !n; $('#btnHuntNew').disabled = !n && !hP().some(p => p.g);
+  $('#btnHuntImg').disabled = $('#btnHuntPdf').disabled = !n; $('#btnHuntNew').disabled = !n && !hP().some(p => p.g);
   $('#hCur').textContent = hP()[H.sel].n;
   const inp = $('#hName'); if (inp && document.activeElement !== inp){ inp.focus(); inp.select(); }
   updateTodo(); renderDock();
@@ -2765,11 +3209,11 @@ function huntPick(i){
 }
 function huntSel(i){ S.hunt.sel = i; SimCam.hunt = SIM_HUNT[i]; if (cam && cam.sim){ E.smooth = NaN; E.buf.length = 0; } }
 function recordHunt(i, v, meta){
-  const H = S.hunt, p = hP()[i], prev = p.v; p.v = v; H.at = Date.now();
+  const H = S.hunt, p = hP()[i], prev = p.v, pc = p.c; p.v = v; p.c = meta.clipped ? 1 : 0; H.at = Date.now();
   const nx = hP().map((x, k) => ({ x, k })).filter(o => o.x.v == null).sort((a, b) => (a.x.g || 9) - (b.x.g || 9))[0];
   if (nx) huntSel(nx.k);
   save(); renderHunt(); const el = $('#huntRows .hr[data-i="' + i + '"]'); if (el) el.classList.add('flash');
-  toast('「' + p.n + '」 ' + valU(v, 'lx') + (meta.clipped ? ' (빛이 아주 밝아 어림값)' : meta.cv > 0.08 ? ' · 값이 흔들렸어요' : ''), prev != null ? { label: '되돌리기', fn: () => { p.v = prev; save(); renderHunt(); } } : null);
+  toast('「' + p.n + '」 ' + valU(v, 'lx') + (meta.clipped ? ' · 넘쳐서 작게 나온 값' : ' · ' + (meta.fk ? '깜빡여서 평균을 냄' : qName(meta.cv))), prev != null ? { label: '되돌리기', fn: () => { p.v = prev; p.c = pc; save(); renderHunt(); } } : null);
 }
 $('#huntRows').addEventListener('click', e => {
   if (e.target.id === 'hName') return;
@@ -2803,20 +3247,23 @@ function renderDock(){
 let paperWhy = '', paperTold = false, brightOk = false, relOk = false, checking = false, huntTold = false;
 function askPaper(why){
   why = why || 'photo'; if (checking || (why === 'photo' && paperTold)) return;
-  paperWhy = why; const ph = why === 'photo';
-  $('#ppTitle').textContent = why === 'bright' ? '빛이 아주 밝아요' : '렌즈에 흰 종이를 붙여요';
-  $('#ppLead').textContent = ph ? '이 기기는 카메라가 밝기를 스스로 맞춰요. 그래서 사진을 찍고, 사진에 적힌 노출 정보로 밝기를 계산해요. 이렇게 재려면 렌즈에 흰 종이가 꼭 필요해요.'
+  paperWhy = why; const ph = why === 'photo', ck = why === 'flat' || why === 'nopaper';
+  $('#ppTitle').textContent = why === 'bright' ? '빛이 아주 밝아요' : why === 'flat' ? '렌즈에 흰 종이를 붙였나요?' : why === 'nopaper' ? '흰 종이가 안 보여요' : '렌즈에 흰 종이를 붙여요';
+  $('#ppFig').hidden = ck; $('#ppSteps').hidden = ck;
+  $('#ppLead').textContent = why === 'flat' ? '화면 전체가 고르게 밝아요. 흰 종이를 붙였다면 「붙였어요」를 눌러야 값이 맞아요. 붙이지 않았다면 전등이 원보다 큰 거예요. 더 멀리서 재요.'
+    : why === 'nopaper' ? '설정은 「흰 종이를 붙였어요」인데 카메라에 전등이 그대로 보여요. 이대로 재면 값이 아주 크게 나와요. 종이를 뗐다면 덮개를 꺼요.' : ph ? '이 기기는 카메라가 밝기를 스스로 맞춰요. 그래서 사진을 찍고, 사진에 적힌 노출 정보로 밝기를 계산해요. 이렇게 재려면 렌즈에 흰 종이가 꼭 필요해요.'
     : why === 'bright' ? '카메라가 잴 수 있는 밝기를 넘어서 값이 실제보다 작게 나와요. 렌즈에 흰 종이를 붙이면 제대로 잴 수 있어요.' : '빛 사냥은 여러 방향에서 오는 빛을 모두 모아 재요. 렌즈에 흰 종이를 붙이면 그렇게 잴 수 있어요.';
   $('#ppSteps').innerHTML = ['흰 종이(복사 용지)를 작게 잘라 한 겹만 준비해요.', '렌즈가 모두 덮이게 대고 테이프로 붙여요. 플래시는 가리지 않아도 돼요.', '끝날 때까지 떼지 않아요.' + (ph ? ' 잴 때마다 찰칵 소리가 날 수 있어요.' : '')].map(s => '<li>' + s + '</li>').join('');
-  $('#btnPaperNo').textContent = why === 'bright' ? '그대로 재기' : '나중에'; $('#btnPaperOk').textContent = '붙였어요'; $('#btnPaperOk').disabled = false;
+  $('#btnPaperNo').textContent = why === 'bright' ? '그대로 재기' : why === 'flat' ? '안 붙였어요' : why === 'nopaper' ? '종이가 붙어 있어요' : '나중에';
+  $('#btnPaperOk').textContent = why === 'nopaper' ? '덮개 끄기' : '붙였어요'; $('#btnPaperOk').disabled = false; delete $('#btnPaperOk').dataset.ok;
   $('#ppMsg').hidden = true; openSheet('sheetPaper');
 }
 const paperMsg = t => { $('#ppMsg').textContent = t; $('#ppMsg').hidden = false; };
 $('#btnPaperOk').addEventListener('click', async () => {
   const b = $('#btnPaperOk'); if (b.disabled) return;
+  if (paperWhy === 'nopaper'){ closeSheet('sheetPaper'); setDiff(false, '흰 종이 덮개를 껐어요. 전등을 원 안에 맞추고 재요.'); return; }
   if (E.mode !== 'photo'){                                        // 노출을 고정하는 기기: 덮개 설정만 켠다
-    S.diff = true; save(); E.zero = 0; E.smooth = NaN; E.buf.length = 0; E.tooBright = 0; closeSheet('sheetPaper'); onUnitChange();
-    toast('흰 종이 덮개를 켰어요. 끝날 때까지 종이를 떼지 않아요.'); return;
+    closeSheet('sheetPaper'); setDiff(true, '흰 종이 덮개를 켰어요. 끝날 때까지 종이를 떼지 않아요.'); return;
   }
   if (b.dataset.ok){ delete b.dataset.ok; paperTold = true; closeSheet('sheetPaper'); return; }
   b.disabled = true; b.textContent = '시험 사진을 찍는 중…';
@@ -2826,8 +3273,18 @@ $('#btnPaperOk').addEventListener('click', async () => {
     else { delete b.dataset.ok; paperTold = true; closeSheet('sheetPaper'); toast('준비됐어요. 지금 밝기는 ' + valU(r.v, 'lx') + '예요.'); }
   } catch (e){ b.disabled = false; b.textContent = '다시 해 보기'; if (!photoFail(e, true)) paperMsg('사진을 찍지 못했어요. 한 번 더 눌러 주세요.'); }
 });
-$('#btnPaperNo').addEventListener('click', () => { if (paperWhy === 'photo') paperTold = true; closeSheet('sheetPaper'); if (paperWhy === 'bright'){ brightOk = true; startCapture(); } });
-function showShot(v){ E.raw = v; E.value = Math.max(0, v - E.zero); E.smooth = E.value; renderGauge(); }
+$('#btnPaperNo').addEventListener('click', () => {
+  if (paperWhy === 'photo') paperTold = true; closeSheet('sheetPaper');
+  if (paperWhy === 'bright'){ brightOk = true; startCapture(); }
+  else if (paperWhy === 'flat'){ PC.flatNo = true; startCapture(); }
+  else if (paperWhy === 'nopaper'){ PC.paperSure = true; startCapture(); }
+});
+$('#roAct').addEventListener('click', e => {
+  const id = e.currentTarget.dataset.id;
+  if (id === 'nopaper') setDiff(false, '흰 종이 덮개를 껐어요. 전등을 원 안에 맞추고 재요.');
+  else if (id === 'paper?') setDiff(true, '흰 종이 덮개를 켰어요. 끝날 때까지 종이를 떼지 않아요.');
+});
+function showShot(v){ E.raw = v; E.value = Math.max(0, v - zeroPart()); E.smooth = E.value; renderGauge(); }
 let shotFails = 0;
 /* 사진 방식이 안 될 때. 노출 정보가 없는 기기면 다른 방법을 보여 주고 true */
 function photoFail(e, quiet){
@@ -2840,7 +3297,7 @@ function openAuto(){
   $('#wayPick').hidden = !(isIOS || isAndroid); openSheet('sheetAuto');
 }
 $('#wayPick').addEventListener('click', () => { S.pick = true; save(); closeSheet('sheetAuto'); setMode('pick'); E.smooth = NaN; onUnitChange(); toast('거리마다 카메라 앱으로 사진을 찍은 뒤, 거리를 맞추고 「사진 고르기」를 눌러요.'); });
-$('#waySim').addEventListener('click', () => { closeSheet('sheetAuto'); startSim(); });
+$('#waySim').addEventListener('click', () => { closeSheet('sheetAuto'); switchSrc('sim'); });
 $('#wayRel').addEventListener('click', () => { relOk = true; closeSheet('sheetAuto'); if (S.tab === 'hunt') setTab('free'); });
 $('#pickPhoto').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -2852,16 +3309,36 @@ $('#pickPhoto').addEventListener('change', async e => {
   } catch (er){ toast(er && er.message === 'noexif' ? '이 사진에는 노출 정보가 없어요. 카메라 앱으로 먼저 찍은 다음 「사진 보관함」에서 골라 주세요.' : '사진을 열지 못했어요. 다른 사진을 골라 주세요.'); }
 });
 /* 주변 빛 빼기 */
+/* 빼기 전의 값(raw)으로 0을 잡는다. 이미 뺀 값을 쓰면 다시 눌러도 내려가지 않는다. */
+function takeZero(){
+  if (E.mode === 'pick' || !Number.isFinite(E.raw) || E.adjusting) return false;
+  const now = performance.now(), a = E.buf.filter(s => now - s.t < 1200 && s.g === E.g).map(s => s.raw);
+  setZero(a.length ? a.reduce((x, y) => x + y, 0) / a.length : E.raw);
+  E.value = Math.max(0, E.raw - zeroPart()); E.smooth = E.value; E.buf.length = 0; return true;
+}
+const zeroSay = () => { renderDiag(); renderCoach(); toast(Z.on ? '지금 밝기 ' + valU(Z.lx) + '를 0으로 잡았어요. 이제 전등을 켜요.' : '주변 빛이 거의 없어요. 뺄 것이 없어요.'); };
 async function zeroNow(){
-  if (!E.running || E.cap || E.busy) return;
+  if (!E.running || E.cap || E.busy || E.zeroing) return;
+  if (S.tab === 'hunt'){ toast('빛 사냥은 그곳의 빛을 모두 재요. 주변 빛은 빼지 않아요.'); return; }
+  if (cam.sim && E.mode === 'man'){ simZero(); return; }
   if (E.mode === 'photo'){
-    try { const r = await shootLux(1); E.zero = r.v; showShot(r.v); } catch (e) { photoFail(e); return; }
-  } else {
-    if (E.mode === 'pick' || !Number.isFinite(E.raw) || E.adjusting){ toast('값이 안정된 뒤에 다시 눌러 주세요.'); return; }
-    const now = performance.now(), a = E.buf.filter(s => now - s.t < 1200).map(s => s.v + E.zero);
-    E.zero = a.length ? a.reduce((x, y) => x + y, 0) / a.length : E.raw; E.smooth = 0;
+    try { const r = await shootLux(1); setZero(r.v); showShot(r.v); } catch (e) { photoFail(e); return; }
+  } else if (!takeZero()){ toast('값이 안정된 뒤에 다시 눌러 주세요.'); return; }
+  zeroSay();
+}
+/* 연습 모드: 켜진 가상 전등을 0으로 잡으면 전등 빛까지 빠진다. 진짜 실험처럼 전등을 잠깐 끄고 교실 빛만 잰 뒤 다시 켠다. */
+async function simZero(){
+  E.zeroing = true; SimCam.on = false; let ok = false; const c = cam, t0 = performance.now(), i0 = E.idx;
+  await sleep(420);                                               // 꺼진 장면이 카메라에 들어와 노출을 다시 맞추기 시작할 때까지
+  while (performance.now() - t0 < 6000 && E.running && cam === c){
+    if (!E.adjusting && E.inBand >= 4 && Number.isFinite(E.raw)){ ok = takeZero(); break; }
+    await sleep(90);
   }
-  renderDiag(); renderCoach(); toast('지금 밝기 ' + valU(E.zero) + '를 0으로 잡았어요. 이제 전등을 켜요.');
+  SimCam.on = true;
+  if (E.running && cam === c && E.mode === 'man' && E.idx !== i0) try { await applyIdx(i0); } catch (e) {}      // 전등을 켰을 때 쓰던 노출로 바로 돌아간다
+  E.zeroing = false; E.wasAdj = true;
+  renderDiag(); renderCoach();
+  toast(!ok ? '교실 빛을 재지 못했어요. 다시 눌러 주세요.' : Z.on ? '가상 전등을 잠깐 끄고, 교실 빛 ' + valU(Z.lx) + '를 0으로 잡았어요.' : '가상 교실은 아주 어두워서 뺄 주변 빛이 없어요.');
 }
 /* 기기 점검 */
 let ckText = '';
@@ -2889,6 +3366,9 @@ async function runCheck(shot){
       if (E.mode === 'man'){
         const ok = E.verified === true;
         L.push([ok ? 'y' : 'w', '노출 고정', (ok ? '값이 노출에 맞게 바뀌는 것까지 확인했어요. ' : '설정은 되지만 확인은 못 했어요. 전등을 비추고 다시 점검해요. ') + secText(c.expMin * 1e-4) + ' ~ ' + secText(c.expMax * 1e-4) + (c.hasIso ? ' · ISO ' + c.isoMin + '~' + c.isoMax : '')]);
+        L.push(E.act && E.act.rt ? ['y', '실제 노출 읽기', '카메라가 알려 준 노출(' + secText(E.act.u * 1e-4) + ' · ISO ' + Math.round(E.act.iso) + ')로 계산해요.'] : ['w', '실제 노출 읽기', '카메라가 알려 주지 않아요. 요청한 값으로 계산해요.']);
+        if (E.lin){ const off = Math.abs(E.lin.r - 1) > 0.06, s = '노출을 ' + E.lin.k.toFixed(1) + '배로 하니 값이 ' + (E.lin.k * E.lin.r).toFixed(2) + '배가 됐어요. ';
+          L.push(off ? ['w', '밝기 반응', s + '카메라가 밝기를 휘어서 적어요. 거리끼리 견주는 데는 쓸 수 있지만 lx 값은 실제와 꽤 다를 수 있어요.'] : ['y', '밝기 반응', s + '밝기에 곧게 반응해요.']); }
         head = ok ? '이 기기로 바로 잴 수 있어요.' : '이 기기로 잴 수 있을 것 같아요.'; sub = '전등을 바로 비추거나, 흰 종이를 붙이고 재요.';
       } else {
         L.push(['w', '노출 고정', '이 기기에서는 쓸 수 없어요.']);
@@ -2971,17 +3451,20 @@ $('#dInput').addEventListener('focus', e => { try { e.target.select(); } catch (
 $('#rows').addEventListener('click', e => {
   const row = e.target.closest('.row'); if (!row) return; const d = parseFloat(row.dataset.d);
   if (e.target.closest('.del')){
-    const r = S.rows.find(x => x.d === d); if (!r) return; const prev = { v: r.v, u: r.u, cv: r.cv };
-    prev.s = r.s; prev.c = r.c; r.v = null; delete r.u; delete r.cv; delete r.s; delete r.c; setSel(d); save(); renderSeries();
+    const r = S.rows.find(x => x.d === d); if (!r) return; const prev = { v: r.v, u: r.u, cv: r.cv, o: r.o, t: r.t };
+    prev.s = r.s; prev.c = r.c; r.v = null; delete r.u; delete r.cv; delete r.s; delete r.c; delete r.o; delete r.t; setSel(d); save(); renderSeries();
     toast(fmtD(d) + ' cm 기록을 지웠어요.', { label: '되돌리기', fn: () => { Object.assign(r, prev); save(); renderSeries(); } });
     return;
   }
   selectDistance(d);
 });
 $('#rows').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('row')){ e.preventDefault(); selectDistance(parseFloat(e.target.dataset.d)); const el = $('#rows .row.sel'); if (el) el.focus(); } });
-$('#btnFit').addEventListener('click', () => { S.fit = !S.fit; save(); renderSeries(); });
+const notYet = () => toast(baseRow() ? '먼저 예상을 골라요. 그다음에 볼 수 있어요.' : '먼저 한 곳을 재요. 그다음에 볼 수 있어요.');
+$('#btnFit').addEventListener('click', () => { if (!revealOk()){ notYet(); return; } S.fit = !S.fit; save(); renderSeries(); });
+$('#gkE').addEventListener('click', () => { S.gk = 'e'; G.hi = null; save(); renderSeries(); });
+$('#gkK').addEventListener('click', () => { if (!revealOk()){ notYet(); return; } S.gk = 'k'; G.hi = null; save(); renderSeries(); });
 $('#btnCopy').addEventListener('click', copyTable);
-$('#btnImage').addEventListener('click', exportImage);
+$('#btnImage').addEventListener('click', () => exportImage('png')); $('#btnPdf').addEventListener('click', () => exportImage('pdf'));
 $('#btnClearAll').addEventListener('click', clearAll);
 $('#btnHold').addEventListener('click', () => setHold(!F.hold));
 $('#btnFreeReset').addEventListener('click', () => { if (F.hold) setHold(false); resetFree(); });
@@ -2999,27 +3482,27 @@ $('[role="tablist"]').addEventListener('keydown', e => {
 });
 $$('.man-nav button').forEach(b => b.addEventListener('click', () => $('#' + b.dataset.go).scrollIntoView({ block: 'start', behavior: 'smooth' })));
 ['#pStart', '#pEnd', '#pStep'].forEach(s => $(s).addEventListener('input', planState));
-$('#zeroChip').addEventListener('click', () => { E.zero = 0; toast('주변 빛 빼기를 풀었어요.'); });
+$('#zeroChip').addEventListener('click', () => { zeroOff(); toast('주변 빛 빼기를 풀었어요.'); });
 $('#btnZero').addEventListener('click', zeroNow);
-$('#btnZeroOff').addEventListener('click', () => { E.zero = 0; renderDiag(); renderCoach(); });
+$('#btnZeroOff').addEventListener('click', () => { zeroOff(); renderDiag(); renderCoach(); });
 $('#lensSel').addEventListener('change', async e => { S.lens = e.target.value; save(); closeSheet('sheetSet'); await stopEngine(); await sleep(120); if (await startReal({ facing: 'environment' })) toast('렌즈를 바꿨어요. 실험하는 동안에는 같은 렌즈로 재요.'); });
 $('#btnCal').addEventListener('click', () => {
   const ref = parseFloat($('#calRef').value);
   if (E.unit !== 'lx' || !(ref > 0) || !(E.smooth > 0)){ toast('lx 모드에서 값이 보일 때 기준 값을 넣고 눌러 주세요.'); return; }
   const key = calKey();
-  S[key] = clamp(S[key] * ref / (E.smooth + E.zero), 0.001, 1000); save(); renderDiag(); toast('보정했어요. 이제 ' + fmtVal(ref, 'lx') + ' lx 로 보여요.');
+  S[key] = clamp(S[key] * ref / (E.smooth + zeroPart()), 0.001, 1000); save(); renderDiag(); toast('보정했어요. 이제 ' + fmtVal(ref, 'lx') + ' lx 로 보여요.');
 });
 $('#btnCalReset').addEventListener('click', () => { S[calKey()] = 1; save(); renderDiag(); });
 $('#btnDiff').addEventListener('click', () => {
   if (E.running && E.mode !== 'man'){ toast(isPh() ? '사진으로 잴 때는 늘 흰 종이를 붙이고 재요.' : '상대 밝기 모드에서는 흰 종이 덮개를 쓸 수 없어요.'); return; }
-  S.diff = !S.diff; save(); E.zero = 0; E.smooth = NaN; E.buf.length = 0; E.tooBright = 0;
-  onUnitChange(); renderDiag();
-  toast(S.diff ? '흰 종이 덮개를 켰어요. 처음부터 끝까지 종이를 붙인 채로 재요.' : '흰 종이 덮개를 껐어요.');
+  setDiff(!S.diff); toast(S.diff ? '흰 종이 덮개를 켰어요. 처음부터 끝까지 종이를 붙인 채로 재요.' : '흰 종이 덮개를 껐어요.');
 });
 $('#btnPlan').addEventListener('click', applyPlan);
 $$('[data-plan]').forEach(b => b.addEventListener('click', () => { const p = b.dataset.plan.split(','); $('#pStart').value = p[0]; $('#pEnd').value = p[1]; $('#pStep').value = p[2]; applyPlan(); }));
 $$('#segFacing button').forEach(b => b.addEventListener('click', () => { $$('#segFacing button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); closeSheet('sheetSet'); switchFacing(b.dataset.facing); }));
-$('#btnSwitchSrc').addEventListener('click', async () => { closeSheet('sheetSet'); if (cam && cam.sim){ await stopEngine(); const ok = await startReal(); if (!ok && !cam){ $('#inst').hidden = true; $('#modeBar').hidden = true; $('#start').hidden = false; showResume(); } } else startSim(); });
+$('#btnSwitchSrc').addEventListener('click', () => { closeSheet('sheetSet'); switchSrc(cam && cam.sim ? 'real' : 'sim'); });
+$$('#segSrc button').forEach(b => b.addEventListener('click', () => switchSrc(b.dataset.src)));
+$('#cmRetry').addEventListener('click', () => { closeSheet('sheetCam'); switchSrc('real'); });
 $('#btnPrint').addEventListener('click', () => {
   const was = document.documentElement.getAttribute('data-theme');
   document.documentElement.setAttribute('data-theme', 'light'); document.body.classList.add('print-help');
@@ -3030,25 +3513,27 @@ $('#btnPrint').addEventListener('click', () => {
 document.addEventListener('keydown', e => {
   const open = $$('.sheet-wrap').filter(s => !s.hidden);
   if (e.key === 'Escape' && open.length){ const top = open[open.length - 1]; if (top.id === 'sheetConfirm') $('#cfNo').click(); else closeSheet(top); return; }
-  if (open.length || e.ctrlKey || e.metaKey || e.altKey) return;
-  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea') return;
-  const k = e.key.toLowerCase();
-  if (k === 'h') openSheet('sheetHelp');
-  else if (k === 's') openSettings();
-  else if (k === 'f') toggleFs();
-  else if ((k === 'arrowleft' || k === 'arrowright') && tag === 'body' && !$('#inst').hidden && S.tab === 'series') stepRow(k === 'arrowright' ? 1 : -1, 0);
-  else if (k === 'd'){ S.theme = S.theme === 'light' ? 'dark' : 'light'; save(); applyTheme(); }
-  else if (e.key === ' ' && tag !== 'button' && !(e.target.classList && e.target.classList.contains('hr')) && !$('#inst').hidden){ e.preventDefault(); if (S.tab !== 'free' || isPh()) startCapture(); else setHold(!F.hold); }
+  if (e.defaultPrevented || open.length || e.ctrlKey || e.metaKey || e.altKey) return;      // 다른 곳에서 이미 처리한 글쇠(표의 줄 고르기 등)는 건드리지 않는다
+  const t = e.target, tag = ((t && t.tagName) || '').toLowerCase(); if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  const k = e.code || { h: 'KeyH', s: 'KeyS', f: 'KeyF', d: 'KeyD', ' ': 'Space', arrowleft: 'ArrowLeft', arrowright: 'ArrowRight' }[String(e.key || '').toLowerCase()] || '';
+  const own = t && t.closest && t.closest('button,a,summary,[role="button"],[role="row"],[role="slider"]');     // 스스로 Space·Enter를 쓰는 곳
+  if (k === 'KeyH') openSheet('sheetHelp');
+  else if (k === 'KeyS') openSettings();
+  else if (k === 'KeyF') toggleFs();
+  else if ((k === 'ArrowLeft' || k === 'ArrowRight') && tag === 'body' && !$('#inst').hidden && S.tab === 'series') stepRow(k === 'ArrowRight' ? 1 : -1, 0);
+  else if (k === 'KeyD'){ S.theme = S.theme === 'light' ? 'dark' : 'light'; save(); applyTheme(); }
+  else if (k === 'Space' && !own && !$('#inst').hidden){ e.preventDefault(); if (S.tab !== 'free' || isPh()) startCapture(); else setHold(!F.hold); }
 });
 // 아래 조작 바의 높이만큼 본문과 알림을 띄운다. 그래프는 놓인 자리의 크기가 바뀌면 다시 그린다.
 const bar = $('#actionbar');
-function dockH(){ const fixed = !$('#inst').hidden && getComputedStyle(bar).position === 'fixed'; document.documentElement.style.setProperty('--dock-h', (fixed ? bar.offsetHeight : 0) + 'px'); }
+function tallCheck(){ const c = $('.col-left'); if (!c || $('#inst').hidden) return; c.classList.remove('tall'); c.classList.toggle('tall', c.offsetHeight > window.innerHeight - 20); }
+function dockH(){ tallCheck(); const fixed = !$('#inst').hidden && getComputedStyle(bar).position === 'fixed'; document.documentElement.style.setProperty('--dock-h', (fixed ? bar.offsetHeight : 0) + 'px'); }
 if (window.ResizeObserver){
-  new ResizeObserver(dockH).observe(bar);
+  new ResizeObserver(dockH).observe(bar); new ResizeObserver(() => requestAnimationFrame(tallCheck)).observe($('#coach'));
   const ro = new ResizeObserver(() => requestAnimationFrame(() => { drawChart(); drawSpark(); })); $$('.chart-wrap').forEach(el => ro.observe(el));
 }
 let rzT = 0;
-window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { dockH(); drawChart(); drawSpark(); updateTodo(); }, 120); });
+window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { dockH(); renderRail(); drawChart(); drawSpark(); updateTodo(); }, 120); });
 
 /* ───────── 처음 실행 ───────── */
 $('#verText').textContent = APP_VERSION;
